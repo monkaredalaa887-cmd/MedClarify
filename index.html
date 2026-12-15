@@ -3,2178 +3,505 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ملخصي الطبي | MedClarify — مُبَسِّط التقارير الطبية الذكي</title>
-
-  <!-- Cairo & Tajawal Arabic Fonts + Plus Jakarta Sans for clean numbers/codes -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700&family=Tajawal:wght@400;500;700;800&display=swap"
-    rel="stylesheet"
-  />
-
-  <!-- Tailwind CSS via CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Lucide Icons via CDN -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Cairo', 'Tajawal', 'sans-serif'],
-            mono: ['Plus Jakarta Sans', 'monospace'],
-          },
-          colors: {
-            clinical: {
-              teal: '#0D9488',
-              tealDark: '#0F766E',
-              tealLight: '#CCFBF1',
-              tealSoft: '#F0FDFA',
-              navy: '#0F172A',
-              slate: '#334155',
-              muted: '#64748B',
-              surface: '#F8FAFC',
-              card: '#FFFFFF',
-              border: '#E2E8F0',
-            },
-          },
-          boxShadow: {
-            soft: '0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 1px 3px 0 rgba(15, 23, 42, 0.04)',
-            elevated: '0 12px 32px -4px rgba(13, 148, 136, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.06)',
-            glass: '0 8px 32px 0 rgba(15, 23, 42, 0.06)',
-          },
-        },
-      },
-    };
-  </script>
-
+  <title>Smart Diabetes Management System - Prototype</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --bg-canvas: #F8FAFC;
-      --bg-card: #FFFFFF;
-      --accent-teal: #0D9488;
-      --accent-teal-dark: #0F766E;
-      --text-navy: #0F172A;
-      --text-slate: #334155;
-      --border-subtle: #E2E8F0;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --ok: #16a34a;
+      --border: #e2e8f0;
     }
 
-    body {
-      font-family: 'Cairo', 'Tajawal', sans-serif;
-      background-color: var(--bg-canvas);
-      color: var(--text-navy);
-      background-image:
-        radial-gradient(at 0% 0%, rgba(13, 148, 136, 0.06) 0px, transparent 50%),
-        radial-gradient(at 100% 0%, rgba(14, 165, 233, 0.05) 0px, transparent 45%);
-      overflow-x: hidden;
+    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+
+    .demo-banner {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      font-weight: 600;
     }
 
-    /* Smooth screen entrance animation */
-    @keyframes screenFadeIn {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    .app-grid {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 20px;
+      align-items: start;
     }
 
-    .screen-enter {
-      animation: screenFadeIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    @media (max-width: 980px) {
+      .app-grid { grid-template-columns: 1fr; }
     }
 
-    /* Subtle pulse for AI analyzing state */
-    @keyframes pulseRing {
-      0% {
-        transform: scale(0.95);
-        opacity: 0.7;
-      }
-      70% {
-        transform: scale(1.18);
-        opacity: 0;
-      }
-      100% {
-        transform: scale(1.18);
-        opacity: 0;
-      }
+    .phone {
+      background: var(--card);
+      border: 2px solid #cbd5e1;
+      border-radius: 28px;
+      padding: 14px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
     }
 
-    .pulse-ring::before {
-      content: '';
-      position: absolute;
-      inset: -6px;
-      border-radius: 9999px;
-      background: rgba(13, 148, 136, 0.25);
-      animation: pulseRing 1.8s infinite;
-      z-index: -1;
+    .phone-header {
+      text-align: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
     }
 
-    /* Custom scrollbar for chat & long medical excerpts */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #F1F5F9;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94A3B8;
+    .phone-header h2 { margin: 0; font-size: 17px; color: var(--primary-dark); }
+    .phone-header small { color: var(--muted); }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 12px 0;
     }
 
-    /* Print styling for clean report summary export */
-    @media print {
-      .no-print {
-        display: none !important;
-      }
-      body {
-        background: #FFFFFF !important;
-      }
+    .nav-tabs button {
+      padding: 8px 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
     }
+
+    .nav-tabs button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 13px; margin-bottom: 4px; font-weight: 600; }
+    .field input, .field select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .log-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      background: #f8fafc;
+      font-size: 13px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .b-ok { background: #dcfce7; color: var(--ok); }
+    .b-warn { background: #fef3c7; color: var(--warn); }
+    .b-high { background: #fee2e2; color: var(--danger); }
+
+    .ai-box {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .dashboard {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+    }
+
+    .dash-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .dash-top h1 { margin: 0; font-size: 20px; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+
+    .kpi span { font-size: 12px; color: var(--muted); display: block; }
+    .kpi strong { font-size: 20px; color: var(--primary-dark); }
+
+    .chart-wrap {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px;
+      text-align: right;
+    }
+
+    th { background: #f8fafc; font-weight: 700; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-teal-100 selection:text-teal-900">
+<body>
 
-  <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16 sm:h-18 gap-3">
-        <!-- Brand Logo & Title -->
-        <button
-          type="button"
-          onclick="navigateTo('home')"
-          class="flex items-center gap-3 text-right group focus:outline-none"
-        >
-          <div class="relative flex items-center justify-center w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-600 to-emerald-600 text-white shadow-md shadow-teal-600/20 group-hover:scale-105 transition-transform">
-            <i data-lucide="stethoscope" class="w-6 h-6"></i>
-            <span class="absolute -bottom-1 -left-1 w-4 h-4 rounded-full bg-white flex items-center justify-center shadow-sm">
-              <i data-lucide="sparkles" class="w-2.5 h-2.5 text-teal-600"></i>
-            </span>
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">ملخصي الطبي</span>
-              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 text-teal-700 border border-teal-200/70 font-mono">
-                MedClarify AI
-              </span>
-            </div>
-            <p class="text-[11px] sm:text-xs text-slate-500 font-medium">تبسيط التقارير والتحاليل الطبية بلغة واضحة</p>
-          </div>
-        </button>
+  <div class="demo-banner">
+    تنبيه: جميع البيانات المعروضة في هذا النموذج الأولي (Prototype) هي بيانات تجريبية وهمية لأغراض تعليمية فقط، وليست استشارة طبية.
+  </div>
 
-        <!-- Desktop Navigation Tabs -->
-        <nav aria-label="التنقل الرئيسي" class="hidden md:flex items-center bg-slate-100/90 p-1 rounded-2xl border border-slate-200/70">
-          <button
-            type="button"
-            data-nav="home"
-            onclick="navigateTo('home')"
-            class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all"
-          >
-            <i data-lucide="file-plus-2" class="w-4 h-4"></i>
-            <span>رفع وتحليل تقرير</span>
-          </button>
-
-          <button
-            type="button"
-            data-nav="summary"
-            onclick="navigateTo('summary')"
-            class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all"
-          >
-            <i data-lucide="sparkles" class="w-4 h-4"></i>
-            <span>الخلاصة الذكية</span>
-          </button>
-
-          <button
-            type="button"
-            data-nav="history"
-            onclick="navigateTo('history')"
-            class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all"
-          >
-            <i data-lucide="folder-clock" class="w-4 h-4"></i>
-            <span>السجل المحفوظ</span>
-            <span id="history-count-badge" class="px-1.5 py-0.5 text-[11px] rounded-md bg-white text-slate-700 border border-slate-200 font-mono">3</span>
-          </button>
-        </nav>
-
-        <!-- Quick Action Button (Opens Q&A Drawer if in summary or starts new report) -->
-        <div class="flex items-center gap-2">
-          <button
-            type="button"
-            onclick="toggleQaDrawer(true)"
-            class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-teal-600 hover:bg-teal-700 text-white shadow-sm shadow-teal-600/25 transition-all active:scale-95"
-          >
-            <i data-lucide="message-circle-question" class="w-4 h-4"></i>
-            <span class="hidden sm:inline">اسأل المساعد الطبي</span>
-            <span class="sm:hidden">اسأل AI</span>
-          </button>
-        </div>
+  <div class="app-grid">
+    <div class="phone">
+      <div class="phone-header">
+        <h2>تطبيق متابعة السكر (Mobile)</h2>
+        <small>نموذج تجريبي - 3 شاشات</small>
       </div>
 
-      <!-- Mobile Horizontal Scrollable Navigation -->
-      <div class="flex md:hidden items-center gap-1.5 py-2 overflow-x-auto border-t border-slate-100">
-        <button
-          type="button"
-          data-nav="home"
-          onclick="navigateTo('home')"
-          class="nav-btn shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all"
-        >
-          <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i>
-          <span>رفع تقرير</span>
+      <div class="nav-tabs">
+        <button id="tab-add" class="active" onclick="switchScreen('add')">1. إضافة قراءة</button>
+        <button id="tab-log" onclick="switchScreen('log')">2. السجل والتنبيه</button>
+        <button id="tab-ai" onclick="switchScreen('ai')">3. ملخص AI</button>
+      </div>
+
+      <div id="screen-add" class="screen active">
+        <form onsubmit="addReading(event)">
+          <div class="field">
+            <label>قراءة السكر (mg/dL)</label>
+            <input type="number" id="glucose" min="30" max="600" required placeholder="مثال: 165" />
+          </div>
+          <div class="field">
+            <label>التاريخ والوقت</label>
+            <input type="datetime-local" id="datetime" required />
+          </div>
+          <div class="field">
+            <label>الوجبة / التوقيت</label>
+            <select id="context">
+              <option value="صائم">صائم</option>
+              <option value="بعد الفطور">بعد الفطور</option>
+              <option value="بعد الغداء">بعد الغداء</option>
+              <option value="بعد العشاء">بعد العشاء</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>النشاط البدني (دقيقة)</label>
+            <input type="number" id="exercise" min="0" max="240" value="20" />
+          </div>
+          <div class="field">
+            <label>الدواء / الملاحظة</label>
+            <input type="text" id="med" placeholder="مثال: الجرعة المسجلة في الجدول" />
+          </div>
+          <button class="btn-primary" type="submit">حفظ القراءة</button>
+        </form>
+      </div>
+
+      <div id="screen-log" class="screen">
+        <div class="log-item" style="background:#eff6ff;border-color:#bfdbfe;">
+          <strong>تذكير اليوم:</strong> قياس السكر بعد العشاء + مراجعة سجل النشاط اليومي.
+        </div>
+        <div id="mobile-logs"></div>
+      </div>
+
+      <div id="screen-ai" class="screen">
+        <div class="field">
+          <label>اختياري: مفتاح Gemini API (للتوليد المباشر)</label>
+          <input type="password" id="apiKey" placeholder="اتركه فارغًا لاستخدام التحليل المحلي" />
+        </div>
+        <button class="btn-primary" onclick="generateAISummary()" style="margin-bottom:10px;">
+          توليد ملخص الأنماط (AI)
         </button>
-        <button
-          type="button"
-          data-nav="summary"
-          onclick="navigateTo('summary')"
-          class="nav-btn shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all"
-        >
-          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-          <span>الخلاصة الذكية</span>
-        </button>
-        <button
-          type="button"
-          data-nav="history"
-          onclick="navigateTo('history')"
-          class="nav-btn shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all"
-        >
-          <i data-lucide="folder-clock" class="w-3.5 h-3.5"></i>
-          <span>السجل المحفوظ</span>
-        </button>
+        <div id="ai-output" class="ai-box">
+          اضغط على الزر لقراءة السجلات المحفوظة وعرض ملخص مبسط للأنماط ونصائح عامة آمنة.
+        </div>
       </div>
     </div>
-  </header>
 
-  <!-- Toast Notification Banner (Non-blocking UI Feedback) -->
-  <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none no-print"></div>
-
-  <!-- Main Content Container -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-
-    <!-- ===================================================================== -->
-    <!-- SCREEN 1: HOME / UPLOAD SCREEN                                        -->
-    <!-- ===================================================================== -->
-    <section id="screen-home" class="screen-view screen-enter space-y-8">
-      <!-- Hero Banner -->
-      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-l from-slate-900 via-slate-800 to-teal-900 text-white p-6 sm:p-10 shadow-elevated">
-        <div class="absolute -left-20 -bottom-20 w-72 h-72 rounded-full bg-teal-500/15 blur-2xl pointer-events-none"></div>
-        <div class="absolute top-6 left-10 hidden lg:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-semibold text-teal-200">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>محرك شرح طبي ذكي يدعم العربية والمصطلحات السريرية</span>
-        </div>
-
-        <div class="relative z-10 max-w-3xl space-y-4">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-200 text-xs font-bold">
-            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-            <span>فهم أوضح لتقاريرك قبل وبعد زيارة الطبيب</span>
-          </div>
-          <h1 class="text-2xl sm:text-4xl font-extrabold leading-tight">
-            حوّل التقرير الطبي المعقّد إلى <span class="text-teal-300">شرح واضح ومُبسّط</span> في ثوانٍ
-          </h1>
-          <p class="text-slate-200 text-sm sm:text-base leading-relaxed max-w-2xl">
-            ارفع صورة أو ملف تقرير طبي، أو الصق نص التحليل أو اختر نموذجاً جاهزاً لتجربة التطبيق فوراً. يشرح لك النظام النتائج، يترجم المصطلحات الطبية للعربية اليومية، ويقترح أسئلة ذكية لطبيبك.
-          </p>
-
-          <!-- Quick Trust Highlights -->
-          <div class="flex flex-wrap items-center gap-4 pt-2 text-xs text-slate-300">
-            <span class="flex items-center gap-1.5">
-              <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-400"></i>
-              ترجمة المصطلحات مع تصنيف الحالة
-            </span>
-            <span class="flex items-center gap-1.5">
-              <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-400"></i>
-              3 مستويات للشرح تناسب الجميع
-            </span>
-            <span class="flex items-center gap-1.5">
-              <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-400"></i>
-              حوار تفاعلي للإجابة عن استفساراتك
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Main Upload & Configuration Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-
-        <!-- Left Column (7 cols): File Dropzone, Custom Text & Sample Selector -->
-        <div class="lg:col-span-7 space-y-6">
-
-          <!-- Sample Reports Quick Selector Card -->
-          <div class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-soft">
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
-                  <i data-lucide="flask-conical" class="w-5 h-5"></i>
-                </div>
-                <div>
-                  <h2 class="text-base sm:text-lg font-extrabold text-slate-900">جرّب فوراً بنموذج طبي جاهز</h2>
-                  <p class="text-xs text-slate-500">اختر تقريراً نموذجياً لاختبار التبسيط والأسئلة فوراً</p>
-                </div>
-              </div>
-              <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">3 نماذج واقعية</span>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="sample-cards-container">
-              <!-- Populated dynamically via JS -->
-            </div>
-          </div>
-
-          <!-- Drag & Drop / File Picker + Custom Medical Text Card -->
-          <div class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-soft space-y-5">
-            <div class="flex items-center justify-between">
-              <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
-                <i data-lucide="file-up" class="w-5 h-5 text-teal-600"></i>
-                <span>رفع الملف أو إدخال نص التقرير</span>
-              </h2>
-              <button
-                type="button"
-                onclick="clearInputDraft()"
-                class="text-xs font-bold text-slate-500 hover:text-rose-600 flex items-center gap-1 transition-colors"
-              >
-                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                <span>مسح المحتوى</span>
-              </button>
-            </div>
-
-            <!-- Drag and Drop Zone -->
-            <div
-              id="dropzone"
-              tabindex="0"
-              role="button"
-              aria-label="منطقة سحب وإفلات الملف الطبي أو اختياره"
-              class="relative border-2 border-dashed border-slate-300 hover:border-teal-500 focus:border-teal-500 focus:outline-none rounded-2xl p-6 text-center transition-all bg-slate-50/70 hover:bg-teal-50/40 cursor-pointer group"
-            >
-              <input
-                type="file"
-                id="file-input"
-                accept=".txt,.md,.csv,.json,.pdf,.png,.jpg,.jpeg,.webp"
-                class="hidden"
-              />
-              <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center justify-center text-teal-600 group-hover:scale-105 group-hover:border-teal-300 transition-all">
-                <i data-lucide="cloud-upload" class="w-6 h-6"></i>
-              </div>
-              <p class="text-sm font-bold text-slate-800">
-                اسحب وأفلت ملف التقرير هنا، أو <span class="text-teal-700 underline decoration-teal-400 underline-offset-4">اختر ملفاً من جهازك</span>
-              </p>
-              <p class="text-xs text-slate-500 mt-1">
-                يدعم الملفات النصية (TXT, CSV, MD) والصور الطبية (JPG, PNG, WEBP) وملفات PDF
-              </p>
-
-              <!-- Uploaded File Pill (shown when a file is attached) -->
-              <div id="uploaded-file-pill" class="hidden mt-4 inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-teal-50 border border-teal-200 text-teal-900 text-xs font-bold">
-                <i data-lucide="file-check-2" class="w-4 h-4 text-teal-600 shrink-0"></i>
-                <span id="uploaded-file-name" class="truncate max-w-[220px]"></span>
-                <span id="uploaded-file-size" class="text-teal-600 font-mono"></span>
-                <button
-                  type="button"
-                  id="remove-file-btn"
-                  title="إزالة الملف"
-                  class="p-1 rounded-lg hover:bg-teal-100 text-teal-700"
-                >
-                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                </button>
-              </div>
-            </div>
-
-            <!-- Image Preview Box (when image file is selected) -->
-            <div id="image-preview-box" class="hidden rounded-2xl border border-slate-200 bg-slate-50 p-3">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-bold text-slate-600 flex items-center gap-1.5">
-                  <i data-lucide="image" class="w-3.5 h-3.5 text-teal-600"></i>
-                  <span>معاينة الصورة الطبية المرفقة</span>
-                </span>
-                <span class="text-[11px] text-teal-700 font-semibold">سيتم تحليل الصورة بصرياً بالذكاء الاصطناعي</span>
-              </div>
-              <img id="preview-img-el" src="" alt="معاينة التقرير الطبي" class="max-h-52 w-auto mx-auto rounded-xl object-contain border border-slate-200 bg-white" />
-            </div>
-
-            <!-- Report Title & Raw Text Area -->
-            <div class="space-y-3">
-              <div>
-                <label for="report-title-input" class="block text-xs font-bold text-slate-700 mb-1.5">
-                  عنوان التقرير أو الملاحظة (اختياري)
-                </label>
-                <input
-                  type="text"
-                  id="report-title-input"
-                  placeholder="مثال: تحليل صورة دم كاملة CBC — ديسمبر 2026"
-                  class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 transition-all"
-                />
-              </div>
-
-              <div>
-                <div class="flex items-center justify-between mb-1.5">
-                  <label for="report-text-input" class="block text-xs font-bold text-slate-700">
-                    نص التقرير الطبي أو نتائج التحاليل
-                  </label>
-                  <span id="char-counter" class="text-[11px] text-slate-400 font-mono">0 حرف</span>
-                </div>
-                <textarea
-                  id="report-text-input"
-                  rows="7"
-                  placeholder="الصق هنا نص التقرير الطبي أو نتائج المختبر أو تقرير الأشعة أو ملخص الخروج من المستشفى..."
-                  class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/40 text-sm text-slate-800 leading-relaxed placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 transition-all"
-                ></textarea>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right Column (5 cols): Report Type, Explanation Level & Analyze CTA -->
-        <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
-          <div class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-soft space-y-6">
-            <div>
-              <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-teal-700 uppercase tracking-wider mb-1">
-                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
-                <span>تخصيص الشرح الذكي</span>
-              </span>
-              <h2 class="text-lg font-extrabold text-slate-900">إعدادات التبسيط والتحليل</h2>
-            </div>
-
-            <!-- Document Type Selector -->
-            <div class="space-y-2.5">
-              <label class="block text-xs font-bold text-slate-700">نوع المستند الطبي</label>
-              <div class="grid grid-cols-2 gap-2.5" id="doc-type-selector">
-                <button
-                  type="button"
-                  data-doctype="تحاليل مخبرية"
-                  onclick="selectDocType('تحاليل مخبرية')"
-                  class="doctype-btn flex items-center gap-2.5 p-3 rounded-2xl border text-right text-xs sm:text-sm font-bold transition-all"
-                >
-                  <i data-lucide="droplets" class="w-4 h-4 shrink-0 text-teal-600"></i>
-                  <span>تحاليل مخبرية</span>
-                </button>
-                <button
-                  type="button"
-                  data-doctype="أشعة ورنين"
-                  onclick="selectDocType('أشعة ورنين')"
-                  class="doctype-btn flex items-center gap-2.5 p-3 rounded-2xl border text-right text-xs sm:text-sm font-bold transition-all"
-                >
-                  <i data-lucide="scan-line" class="w-4 h-4 shrink-0 text-sky-600"></i>
-                  <span>أشعة ورنين</span>
-                </button>
-                <button
-                  type="button"
-                  data-doctype="ملخص خروج وأدوية"
-                  onclick="selectDocType('ملخص خروج وأدوية')"
-                  class="doctype-btn flex items-center gap-2.5 p-3 rounded-2xl border text-right text-xs sm:text-sm font-bold transition-all"
-                >
-                  <i data-lucide="pill" class="w-4 h-4 shrink-0 text-emerald-600"></i>
-                  <span>ملخص خروج وأدوية</span>
-                </button>
-                <button
-                  type="button"
-                  data-doctype="تقرير استشاري"
-                  onclick="selectDocType('تقرير استشاري')"
-                  class="doctype-btn flex items-center gap-2.5 p-3 rounded-2xl border text-right text-xs sm:text-sm font-bold transition-all"
-                >
-                  <i data-lucide="clipboard-plus" class="w-4 h-4 shrink-0 text-indigo-600"></i>
-                  <span>تقرير استشاري</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Target Explanation Level Selector -->
-            <div class="space-y-2.5">
-              <label class="block text-xs font-bold text-slate-700">مستوى الشرح المطلوب</label>
-              <div class="space-y-2.5" id="explanation-level-selector">
-                <button
-                  type="button"
-                  data-level="بسيط جداً للمريض"
-                  onclick="selectExplanationLevel('بسيط جداً للمريض')"
-                  class="level-btn w-full flex items-start gap-3 p-3.5 rounded-2xl border text-right transition-all"
-                >
-                  <div class="mt-0.5 w-8 h-8 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
-                    <i data-lucide="smile" class="w-4 h-4"></i>
-                  </div>
-                  <div class="flex-1">
-                    <div class="flex items-center justify-between">
-                      <span class="text-sm font-extrabold text-slate-900">بسيط جداً للمريض</span>
-                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">الأكثر ملاءمة</span>
-                    </div>
-                    <p class="text-xs text-slate-500 mt-0.5">لغة يومية مريحة بلا تعقيد مع تشبيهات واضحة لما تعنيه كل نتيجة.</p>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  data-level="متوسط"
-                  onclick="selectExplanationLevel('متوسط')"
-                  class="level-btn w-full flex items-start gap-3 p-3.5 rounded-2xl border text-right transition-all"
-                >
-                  <div class="mt-0.5 w-8 h-8 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
-                    <i data-lucide="book-open-check" class="w-4 h-4"></i>
-                  </div>
-                  <div class="flex-1">
-                    <span class="text-sm font-extrabold text-slate-900">متوسط</span>
-                    <p class="text-xs text-slate-500 mt-0.5">يجمع بين وضوح المعنى اليومي والمصطلح الطبي الصحيح للمتابعة الدقيقة.</p>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  data-level="تفصيلي"
-                  onclick="selectExplanationLevel('تفصيلي')"
-                  class="level-btn w-full flex items-start gap-3 p-3.5 rounded-2xl border text-right transition-all"
-                >
-                  <div class="mt-0.5 w-8 h-8 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
-                    <i data-lucide="microscope" class="w-4 h-4"></i>
-                  </div>
-                  <div class="flex-1">
-                    <span class="text-sm font-extrabold text-slate-900">تفصيلي</span>
-                    <p class="text-xs text-slate-500 mt-0.5">شرح أوسع للمؤشرات والعلاقات السريرية والاعتبارات التي يناقشها الطبيب.</p>
-                  </div>
-                </button>
-              </div>
-            </div>
-
-            <!-- Primary CTA Button -->
-            <button
-              type="button"
-              id="analyze-btn"
-              onclick="startAnalysis()"
-              class="w-full py-4 px-6 rounded-2xl bg-gradient-to-l from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-extrabold text-base shadow-elevated hover:shadow-lg transition-all flex items-center justify-center gap-2.5 active:scale-[0.99]"
-            >
-              <i data-lucide="sparkles" class="w-5 h-5"></i>
-              <span>تحليل وتبسيط التقرير بالذكاء الاصطناعي</span>
-            </button>
-
-            <!-- Educational Disclaimer Box -->
-            <div class="rounded-2xl bg-amber-50/90 border border-amber-200/80 p-3.5 flex items-start gap-2.5 text-amber-950">
-              <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
-              <p class="text-[11px] sm:text-xs leading-relaxed">
-                <strong>تنويه توعوي:</strong> يُعدّ شرح الذكاء الاصطناعي وسيلة تعليمية لتبسيط المفاهيم الطبية فقط، ولا يُعدّ تشخيصاً طبياً أو بديلاً عن استشارة الطبيب المختص.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- SCREEN 2: AI SUMMARY & SIMPLIFICATION SCREEN                          -->
-    <!-- ===================================================================== -->
-    <section id="screen-summary" class="screen-view hidden space-y-6">
-      <!-- Top Action & Report Meta Bar -->
-      <div class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-soft">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div class="space-y-1.5">
-            <div class="flex flex-wrap items-center gap-2">
-              <span id="summary-doctype-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-teal-50 text-teal-800 border border-teal-200">
-                تحاليل مخبرية
-              </span>
-              <span id="summary-level-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
-                مستوى الشرح: بسيط جداً للمريض
-              </span>
-              <span id="summary-date-label" class="text-xs text-slate-400 font-mono"></span>
-            </div>
-            <h1 id="summary-report-title" class="text-xl sm:text-2xl font-extrabold text-slate-900">
-              نتائج تحليل صورة الدم الكاملة (CBC)
-            </h1>
-          </div>
-
-          <!-- Toolbar Buttons -->
-          <div class="flex flex-wrap items-center gap-2 no-print">
-            <button
-              type="button"
-              onclick="navigateTo('home')"
-              class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold transition-all"
-            >
-              <i data-lucide="plus" class="w-4 h-4 text-teal-600"></i>
-              <span>تقرير جديد</span>
-            </button>
-            <button
-              type="button"
-              onclick="copySummaryText()"
-              class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold transition-all"
-            >
-              <i data-lucide="copy" class="w-4 h-4 text-slate-600"></i>
-              <span>نسخ الملخص</span>
-            </button>
-            <button
-              type="button"
-              onclick="window.print()"
-              class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold transition-all"
-            >
-              <i data-lucide="printer" class="w-4 h-4 text-slate-600"></i>
-              <span>طباعة</span>
-            </button>
-            <button
-              type="button"
-              onclick="toggleQaDrawer(true)"
-              class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-all"
-            >
-              <i data-lucide="message-square-plus" class="w-4 h-4"></i>
-              <span>اسأل عن هذا التقرير</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Loading State Overlay/Card when AI is processing -->
-      <div id="ai-loading-state" class="hidden bg-white rounded-3xl border border-teal-200/80 p-10 text-center shadow-elevated space-y-5">
-        <div class="relative w-16 h-16 mx-auto rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center pulse-ring">
-          <i data-lucide="sparkles" class="w-8 h-8 animate-pulse"></i>
-        </div>
-        <div class="max-w-md mx-auto space-y-2">
-          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">جاري قراءة وتبسيط التقرير الطبي...</h2>
-          <p id="loading-step-text" class="text-xs sm:text-sm text-slate-500">
-            يتم الآن استخراج المؤشرات المهمة وترجمة المصطلحات إلى العربية المبسطة.
-          </p>
-        </div>
-        <div class="max-w-xs mx-auto h-2 rounded-full bg-slate-100 overflow-hidden">
-          <div class="h-full w-2/3 bg-gradient-to-l from-teal-500 to-emerald-500 rounded-full animate-pulse"></div>
-        </div>
-      </div>
-
-      <!-- Main Summary Content Grid -->
-      <div id="ai-summary-content" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-        <!-- Left / Main Column (8 cols): Plain-Language Overview + Medical Terms -->
-        <div class="lg:col-span-8 space-y-6">
-
-          <!-- 1. الخلاصة المبسطة (Plain-Language Overview) -->
-          <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-soft space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
-              <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center">
-                  <i data-lucide="file-text" class="w-5 h-5"></i>
-                </div>
-                <div>
-                  <h2 class="text-lg font-extrabold text-slate-900">الخلاصة المبسطة</h2>
-                  <p class="text-xs text-slate-500">الصورة العامة للتقرير بلغة واضحة وسهلة الفهم</p>
-                </div>
-              </div>
-              <span id="overall-status-pill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-50 text-amber-800 border border-amber-200">
-                يحتاج متابعة طبية
-              </span>
-            </div>
-
-            <p id="plain-overview-text" class="text-sm sm:text-[15px] text-slate-700 leading-8 font-medium"></p>
-
-            <!-- Key Takeaways / Watchouts -->
-            <div id="key-notes-box" class="rounded-2xl bg-teal-50/60 border border-teal-100 p-4 space-y-2">
-              <h3 class="text-xs font-extrabold text-teal-900 flex items-center gap-1.5">
-                <i data-lucide="lightbulb" class="w-4 h-4 text-teal-600"></i>
-                <span>نقاط جوهرية يُستحسن الانتباه إليها:</span>
-              </h3>
-              <ul id="key-notes-list" class="space-y-1.5 text-xs sm:text-sm text-slate-700 list-disc list-inside"></ul>
-            </div>
-          </div>
-
-          <!-- 2. قاموس المصطلحات والمؤشرات الطبية المبسطة -->
-          <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-soft space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
-              <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-2xl bg-sky-50 text-sky-700 flex items-center justify-center">
-                  <i data-lucide="languages" class="w-5 h-5"></i>
-                </div>
-                <div>
-                  <h2 class="text-lg font-extrabold text-slate-900">المصطلحات والمؤشرات المبسطة</h2>
-                  <p class="text-xs text-slate-500">ترجمة المصطلحات الطبية إلى العربية اليومية مع توضيح حالتها</p>
-                </div>
-              </div>
-
-              <!-- Filter Badges for Terms -->
-              <div class="flex flex-wrap items-center gap-1.5 text-xs no-print" id="term-filter-bar">
-                <button type="button" data-term-filter="all" onclick="filterTerms('all')" class="term-filter-btn px-2.5 py-1 rounded-lg font-bold bg-slate-900 text-white">
-                  الكل
-                </button>
-                <button type="button" data-term-filter="طبيعي" onclick="filterTerms('طبيعي')" class="term-filter-btn px-2.5 py-1 rounded-lg font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100">
-                  طبيعي
-                </button>
-                <button type="button" data-term-filter="يحتاج متابعة" onclick="filterTerms('يحتاج متابعة')" class="term-filter-btn px-2.5 py-1 rounded-lg font-bold bg-amber-50 text-amber-800 hover:bg-amber-100">
-                  يحتاج متابعة
-                </button>
-                <button type="button" data-term-filter="مرتفع/منخفض" onclick="filterTerms('مرتفع/منخفض')" class="term-filter-btn px-2.5 py-1 rounded-lg font-bold bg-rose-50 text-rose-700 hover:bg-rose-100">
-                  مرتفع/منخفض
-                </button>
-              </div>
-            </div>
-
-            <div id="medical-terms-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <!-- Populated dynamically via JS -->
-            </div>
-          </div>
-
-          <!-- Collapsible Raw Source Excerpt -->
-          <div class="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-soft no-print">
-            <button
-              type="button"
-              onclick="toggleOriginalExcerpt()"
-              class="w-full px-6 py-4 flex items-center justify-between text-right hover:bg-slate-50 transition-colors"
-            >
-              <span class="flex items-center gap-2 text-sm font-extrabold text-slate-800">
-                <i data-lucide="file-code-2" class="w-4 h-4 text-slate-500"></i>
-                <span>عرض النص الأصلي للتقرير المُحلَّل</span>
-              </span>
-              <i id="excerpt-chevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-500 transition-transform"></i>
-            </button>
-            <div id="original-excerpt-panel" class="hidden px-6 pb-5 pt-1 border-t border-slate-100">
-              <pre id="original-excerpt-text" class="whitespace-pre-wrap font-sans text-xs sm:text-sm text-slate-600 bg-slate-50 p-4 rounded-2xl border border-slate-200/70 leading-relaxed max-h-64 overflow-y-auto"></pre>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right Sidebar Column (4 cols): Questions for Doctor + Quick AI Q&A Card -->
-        <div class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
-
-          <!-- 3. أسئلة مقترحة لطبيبك (Questions to Ask the Doctor) -->
-          <div class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-soft space-y-4">
-            <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3.5">
-              <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
-                <i data-lucide="help-circle" class="w-5 h-5"></i>
-              </div>
-              <div>
-                <h2 class="text-base sm:text-lg font-extrabold text-slate-900">أسئلة مقترحة لطبيبك</h2>
-                <p class="text-xs text-slate-500">اضغط على أي سؤال لطرحه مباشرة على المساعد الذكي</p>
-              </div>
-            </div>
-
-            <div id="doctor-questions-list" class="space-y-2.5">
-              <!-- Populated dynamically via JS -->
-            </div>
-          </div>
-
-          <!-- Inline Interactive Q&A Preview Box -->
-          <div class="bg-gradient-to-b from-teal-50/80 to-white rounded-3xl border border-teal-200/80 p-5 shadow-soft space-y-3.5 no-print">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center">
-                  <i data-lucide="bot" class="w-4 h-4"></i>
-                </span>
-                <div>
-                  <h3 class="text-sm font-extrabold text-slate-900">استفسار سريع حول التقرير</h3>
-                  <p class="text-[11px] text-slate-500">إجابات مبسطة مبنية على التقرير الحالي</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onclick="toggleQaDrawer(true)"
-                class="text-xs font-extrabold text-teal-700 hover:underline"
-              >
-                فتح المحادثة الكاملة
-              </button>
-            </div>
-
-            <form onsubmit="handleQuickInlineAsk(event)" class="flex items-center gap-2">
-              <input
-                type="text"
-                id="inline-qa-input"
-                placeholder="مثال: ماذا يعني انخفاض الهيموغلوبين؟"
-                class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500"
-              />
-              <button
-                type="submit"
-                aria-label="إرسال السؤال"
-                class="p-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white transition-colors shrink-0"
-              >
-                <i data-lucide="send" class="w-4 h-4"></i>
-              </button>
-            </form>
-
-            <div id="inline-qa-latest" class="hidden rounded-2xl bg-white border border-teal-100 p-3.5 text-xs text-slate-700 leading-relaxed shadow-2xs"></div>
-          </div>
-
-          <!-- Persistent Medical Disclaimer -->
-          <div class="rounded-2xl bg-amber-50/90 border border-amber-200/80 p-4 flex items-start gap-2.5 text-amber-950">
-            <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
-            <p class="text-[11px] leading-relaxed">
-              <strong>تنبيه طبي مهم:</strong> هذا التبسيط مخصص للتثقيف الصحي وفهم المصطلحات فقط، ولا يُعدّ تشخيصاً طبياً أو خطة علاجية. راجع طبيبك دائماً لتفسير النتائج وفق حالتك السريرية الكاملة.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- SCREEN 3: SAVED REPORTS / HISTORY SCREEN                              -->
-    <!-- ===================================================================== -->
-    <section id="screen-history" class="screen-view hidden space-y-6">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white rounded-3xl border border-slate-200/80 p-6 shadow-soft">
-        <div>
-          <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-teal-700 mb-1">
-            <i data-lucide="folder-heart" class="w-3.5 h-3.5"></i>
-            <span>الأرشيف الشخصي للتقارير المُبسّطة</span>
-          </span>
-          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">السجل المحفوظ للتقارير الطبية</h1>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">استعرض تقاريرك السابقة وافتح أي تقرير بنقرة واحدة لمراجعة ملخصه أو طرح أسئلة إضافية.</p>
-        </div>
-
-        <button
-          type="button"
-          onclick="navigateTo('home')"
-          class="self-start md:self-auto flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow-sm transition-all"
-        >
-          <i data-lucide="file-plus-2" class="w-4 h-4"></i>
-          <span>تحليل تقرير جديد</span>
+    <div class="dashboard">
+      <div class="dash-top">
+        <h1>لوحة متابعة السكر والتقارير (Web Dashboard)</h1>
+        <button onclick="resetDemoData()" style="padding:7px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;">
+          إعادة ضبط البيانات التجريبية
         </button>
       </div>
 
-      <!-- Search & Filter Bar -->
-      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-soft flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div class="relative flex-1">
-          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
-          <input
-            type="text"
-            id="history-search-input"
-            oninput="renderHistoryList()"
-            placeholder="ابحث بعنوان التقرير أو المصطلح الطبي أو الخلاصة..."
-            class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500"
-          />
+      <div class="kpis">
+        <div class="kpi">
+          <span>متوسط القراءات (mg/dL)</span>
+          <strong id="kpi-avg">--</strong>
         </div>
-
-        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0" id="history-category-filters">
-          <button type="button" data-cat="all" onclick="setHistoryCategory('all')" class="hist-cat-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold transition-all">
-            الكل
-          </button>
-          <button type="button" data-cat="تحاليل مخبرية" onclick="setHistoryCategory('تحاليل مخبرية')" class="hist-cat-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold transition-all">
-            تحاليل مخبرية
-          </button>
-          <button type="button" data-cat="أشعة ورنين" onclick="setHistoryCategory('أشعة ورنين')" class="hist-cat-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold transition-all">
-            أشعة ورنين
-          </button>
-          <button type="button" data-cat="ملخص خروج وأدوية" onclick="setHistoryCategory('ملخص خروج وأدوية')" class="hist-cat-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold transition-all">
-            ملخص خروج وأدوية
-          </button>
+        <div class="kpi">
+          <span>أعلى قراءة مسجلة</span>
+          <strong id="kpi-max">--</strong>
+        </div>
+        <div class="kpi">
+          <span>عدد السجلات التجريبية</span>
+          <strong id="kpi-count">0</strong>
         </div>
       </div>
 
-      <!-- Saved Reports Cards Grid -->
-      <div id="history-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        <!-- Populated dynamically via JS -->
+      <div class="chart-wrap">
+        <canvas id="glucoseChart" height="95"></canvas>
       </div>
-    </section>
 
-  </main>
-
-  <!-- ===================================================================== -->
-  <!-- INTERACTIVE AI FOLLOW-UP Q&A DRAWER                                    -->
-  <!-- ===================================================================== -->
-  <div id="qa-drawer-backdrop" onclick="toggleQaDrawer(false)" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs hidden transition-opacity no-print"></div>
-
-  <aside
-    id="qa-drawer"
-    aria-label="محادثة المساعد الطبي الذكي"
-    class="fixed top-0 bottom-0 left-0 z-50 w-full max-w-md bg-white shadow-2xl border-r border-slate-200 transform -translate-x-full transition-transform duration-300 flex flex-col no-print"
-  >
-    <!-- Drawer Header -->
-    <div class="px-5 py-4 border-b border-slate-200 bg-gradient-to-l from-teal-600 to-emerald-600 text-white flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-2xl bg-white/15 backdrop-blur-xs flex items-center justify-center">
-          <i data-lucide="bot" class="w-5 h-5 text-white"></i>
-        </div>
-        <div>
-          <h2 class="text-base font-extrabold">المساعد الطبي التفاعلي</h2>
-          <p id="qa-active-report-label" class="text-[11px] text-teal-100 truncate max-w-[230px]">متصل بالتقرير الحالي</p>
-        </div>
-      </div>
-      <button
-        type="button"
-        onclick="toggleQaDrawer(false)"
-        aria-label="إغلاق نافذة الأسئلة"
-        class="p-2 rounded-xl hover:bg-white/15 transition-colors"
-      >
-        <i data-lucide="x" class="w-5 h-5"></i>
-      </button>
+      <table>
+        <thead>
+          <tr>
+            <th>التاريخ والوقت</th>
+            <th>القراءة</th>
+            <th>التوقيت/الوجبة</th>
+            <th>الرياضة</th>
+            <th>الحالة</th>
+          </tr>
+        </thead>
+        <tbody id="web-table"></tbody>
+      </table>
     </div>
+  </div>
 
-    <!-- Mini Disclaimer inside Drawer -->
-    <div class="px-4 py-2.5 bg-amber-50 border-b border-amber-200/70 text-[11px] text-amber-900 flex items-center gap-2">
-      <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600 shrink-0"></i>
-      <span>إجابات توضيحية مبسطة للتثقيف الصحي وليست تشخيصاً طبياً.</span>
-    </div>
-
-    <!-- Chat Messages Container -->
-    <div id="qa-messages-list" class="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/60">
-      <!-- Messages rendered via JS -->
-    </div>
-
-    <!-- Suggested Quick Prompts -->
-    <div id="qa-quick-prompts" class="px-4 py-2 bg-white border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto">
-      <button
-        type="button"
-        onclick="sendChatQuestion('لخّص لي أهم شيء يجب أن أخبر به الطبيب في هذا التقرير')"
-        class="shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-full bg-teal-50 text-teal-800 hover:bg-teal-100 transition-colors"
-      >
-        أهم نقطة للطبيب؟
-      </button>
-      <button
-        type="button"
-        onclick="sendChatQuestion('هل هناك مؤشرات تستدعي مراجعة عاجلة أم متابعة روتينية؟')"
-        class="shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors"
-      >
-        متابعة روتينية أم عاجلة؟
-      </button>
-      <button
-        type="button"
-        onclick="sendChatQuestion('اشرح لي المصطلحات بلغة أبسط كأنك تشرح لقريب لك')"
-        class="shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-full bg-sky-50 text-sky-800 hover:bg-sky-100 transition-colors"
-      >
-        اشرحها بأبسط صورة
-      </button>
-    </div>
-
-    <!-- Chat Input Form -->
-    <form onsubmit="handleDrawerChatSubmit(event)" class="p-3.5 bg-white border-t border-slate-200 flex items-center gap-2">
-      <input
-        type="text"
-        id="qa-drawer-input"
-        placeholder="اكتب سؤالك حول التقرير الطبي..."
-        class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500"
-      />
-      <button
-        type="submit"
-        class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm flex items-center gap-1.5 transition-colors shrink-0"
-      >
-        <span>إرسال</span>
-        <i data-lucide="send" class="w-4 h-4"></i>
-      </button>
-    </form>
-  </aside>
-
-  <!-- Footer -->
-  <footer class="bg-white border-t border-slate-200/80 py-5 mt-12 no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-      <div class="flex items-center gap-2">
-        <span class="font-extrabold text-slate-700">ملخصي الطبي | MedClarify</span>
-        <span>•</span>
-        <span>أداة توعوية لتبسيط التقارير والمصطلحات الطبية</span>
-      </div>
-      <p class="text-center sm:text-left">
-        المعلومات المقدمة لأغراض الفهم والتثقيف الصحي فقط ولا تُعدّ بديلاً عن التشخيص أو المشورة الطبية المتخصصة.
-      </p>
-    </div>
-  </footer>
-
-  <!-- ===================================================================== -->
-  <!-- APPLICATION LOGIC & SAMPLE MEDICAL DATA                               -->
-  <!-- ===================================================================== -->
   <script>
-    // -----------------------------------------------------------------------
-    // 1. Realistic Sample Medical Reports (Arabic + Clinical Terms)
-    // -----------------------------------------------------------------------
-    const SAMPLE_REPORTS = [
-      {
-        id: 'sample-cbc',
-        code: 'CBC-2026',
-        title: 'تحليل صورة الدم الكاملة (CBC) ومخزون الحديد',
-        category: 'تحاليل مخبرية',
-        date: '12 ديسمبر 2026',
-        statusSummary: 'انخفاض طفيف في الهيموغلوبين والفيريتين',
-        overallStatus: 'يحتاج متابعة طبية',
-        badgeType: 'follow-up',
-        rawText: `COMPLETE BLOOD COUNT (CBC) & IRON PANEL
-Hemoglobin (HGB): 10.6 g/dL   [Ref: 12.0 - 15.5 g/dL]  (LOW)
-Red Blood Cells (RBC): 4.05 x10^6/uL  [Ref: 4.10 - 5.10]
-MCV: 72.4 fL   [Ref: 80.0 - 96.0 fL]  (LOW - Microcytosis)
-MCH: 23.1 pg   [Ref: 27.0 - 33.0 pg]  (LOW)
-WBC: 6.4 x10^3/uL  [Ref: 4.5 - 11.0]  (Normal)
-Platelets (PLT): 268 x10^3/uL  [Ref: 150 - 450]  (Normal)
-Serum Ferritin: 11.2 ng/mL   [Ref: 15 - 150 ng/mL]  (LOW)
-Clinical Comment: Mild microcytic hypochromic pattern consistent with probable iron deficiency; correlate clinically.`,
-        plainOverview:
-          'تُظهر نتائج صورة الدم أن خلايا الدم البيضاء والصفائح الدموية ضمن المعدل الطبيعي، بينما يظهر انخفاض طفيف في مستوى الهيموغلوبين وحجم كريات الدم الحمراء ومخزون الحديد (الفيريتين). غالباً ما يرتبط هذا النمط بنقص الحديد الذي قد يسبب شعوراً بالإرهاق أو الدوخة الخفيفة، ويحتاج إلى تقييم الطبيب لتحديد السبب وخطة التعويض المناسبة.',
-        keyNotes: [
-          'الهيموغلوبين (10.6 g/dL) ومخزون الحديد (11.2 ng/mL) أقل من المعدل المرجعي المذكور في التقرير.',
-          'كريات الدم البيضاء (المناعة) والصفائح الدموية (التجلط) ضمن الحدود الطبيعية.',
-          'تأكيد سبب نقص الحديد وملاءمة المكملات الغذائية يعود للطبيب المختص.'
-        ],
-        terms: [
-          {
-            term: 'Hemoglobin (HGB) — الهيموغلوبين',
-            badge: 'مرتفع/منخفض',
-            simpleMeaning: 'البروتين الموجود داخل كريات الدم الحمراء المسؤول عن نقل الأكسجين من الرئتين إلى بقية أعضاء الجسم.',
-            contextNote: 'النتيجة 10.6 أقل قليلاً من النطاق المرجعي (12.0–15.5)، وقد تفسّر الشعور بالتعب أحياناً.'
-          },
-          {
-            term: 'Serum Ferritin — الفيريتين (مخزون الحديد)',
-            badge: 'مرتفع/منخفض',
-            simpleMeaning: 'مؤشر يقيس كمية الحديد المخزّنة في الجسم؛ يُعدّ مؤشراً مبكراً ودقيقاً لمخزون الحديد.',
-            contextNote: 'القيمة 11.2 منخفضة مقارنة بالحد الأدنى المرجعي (15)، مما يشير إلى تراجع مخزون الحديد.'
-          },
-          {
-            term: 'MCV — متوسط حجم كرية الدم الحمراء',
-            badge: 'يحتاج متابعة',
-            simpleMeaning: 'يقيس متوسط حجم خلايا الدم الحمراء؛ صغر الحجم (Microcytosis) يظهر غالباً مع نقص الحديد.',
-            contextNote: 'النتيجة 72.4 fL أقل من المعدل المعتاد (80–96) وتنسجم مع انخفاض مخزون الحديد.'
-          },
-          {
-            term: 'WBC & Platelets — الكريات البيضاء والصفائح',
-            badge: 'طبيعي',
-            simpleMeaning: 'الكريات البيضاء تدعم الدفاع المناعي، والصفائح الدموية تساعد في إيقاف النزيف وتكوين الجلطات.',
-            contextNote: 'كلا المؤشرين ضمن النطاق الطبيعي في هذا التقرير.'
-          }
-        ],
-        doctorQuestions: [
-          'هل يُعدّ هذا النمط نقصاً بسيطاً في الحديد، وهل أحتاج إلى فحوصات إضافية لمعرفة سببه؟',
-          'هل تنصح ببدء مكملات الحديد أم تعديل النظام الغذائي أولاً، وما أفضل وقت لتناولها لتقليل اضطرابات المعدة؟',
-          'متى يُنصح بإعادة تحليل الدم لمتابعة تحسّن الهيموغلوبين ومخزون الحديد؟'
-        ]
-      },
-      {
-        id: 'sample-mri',
-        code: 'MRI-KNEE',
-        title: 'تقرير أشعة الرنين المغناطيسي (MRI) للركبة اليمنى',
-        category: 'أشعة ورنين',
-        date: '08 ديسمبر 2026',
-        statusSummary: 'ارتشاح مفصلي بسيط وتغيّر تنكسي أولي بالغضروف',
-        overallStatus: 'يحتاج متابعة طبية',
-        badgeType: 'follow-up',
-        rawText: `MRI RIGHT KNEE - WITHOUT CONTRAST
-Findings:
-1. Mild joint effusion noted in the suprapatellar recess; no large baker cyst.
-2. Medial meniscus shows mild intrasubstance signal change without a clear displaced bucket-handle tear; subtle horizontal signal at posterior horn.
-3. Anterior and posterior cruciate ligaments (ACL/PCL) and collateral ligaments appear intact with normal continuity.
-4. Mild chondral thinning over the medial femoral condyle; underlying subchondral bone marrow signal is largely preserved.
-Impression: Mild joint effusion and mild medial meniscal/chondral changes. Clinical correlation advised.`,
-        plainOverview:
-          'يُظهر تصوير الرنين المغناطيسي للركبة اليمنى أن الأربطة الرئيسية (مثل الرباط الصليبي الأمامي والخلفي والأربطة الجانبية) تبدو متماسكة وسليمة. كما يلاحظ وجود تجمّع سائل خفيف داخل المفصل (ارتشاح بسيط) وتغيّرات طفيفة في الغضروف والهلال الداخلي للركبة دون وجود تمزق كبير مُزاح يستدعي تدخلاً جراحياً فورياً بحسب وصف التقرير.',
-        keyNotes: [
-          'الأربطة الرئيسية في الركبة تبدو سليمة ومتصلة بحسب التقرير.',
-          'يوجد ارتشاح سائل خفيف وتغيّر إشارة طفيف في الجزء الخلفي للهلال الداخلي ورقّة خفيفة في الغضروف.',
-          'التفسير النهائي يعتمد على الفحص السريري للركبة ومدى الألم أو التورم أو التيبّس.'
-        ],
-        terms: [
-          {
-            term: 'Joint Effusion — الارتشاح المفصلي',
-            badge: 'يحتاج متابعة',
-            simpleMeaning: 'زيادة طفيفة في السائل داخل تجويف المفصل، وتحدث غالباً كردّ فعل لتهيّج أو إجهاد المفصل.',
-            contextNote: 'الوصف في التقرير (Mild) يشير إلى كمية خفيفة.'
-          },
-          {
-            term: 'Medial Meniscus — الغضروف الهلالي الداخلي',
-            badge: 'يحتاج متابعة',
-            simpleMeaning: 'وسادة غضروفية هلالية في الجانب الداخلي للركبة تعمل كممتص للصدمات وتوزيع الحمل.',
-            contextNote: 'يُشار إلى تغيّر إشارة طفيف في القرن الخلفي دون إزاحة واضحة.'
-          },
-          {
-            term: 'ACL / PCL — الرباط الصليبي الأمامي والخلفي',
-            badge: 'طبيعي',
-            simpleMeaning: 'أربطة قوية داخل مفصل الركبة تمنح المفصل الثبات أثناء الحركة والالتفاف.',
-            contextNote: 'ذُكر في التقرير أنها تبدو سليمة ومتصلة.'
-          },
-          {
-            term: 'Chondral Thinning — ترقّق الغضروف المفصلي',
-            badge: 'يحتاج متابعة',
-            simpleMeaning: 'نقص طفيف في سماكة الطبقة الغضروفية الملساء التي تغطي نهاية العظم داخل المفصل.',
-            contextNote: 'الوصف (Mild) يدل على تغيّر أولي بسيط يحتاج لتقييم الطبيب.'
-          }
-        ],
-        doctorQuestions: [
-          'بناءً على فحص الركبة وأعراضي، هل يتطلب هذا التقرير علاجاً تحفظياً وعلاجاً طبيعياً فقط؟',
-          'ما هي التمارين أو الحركات التي يُفضّل تجنّبها حالياً لحماية الغضروف والهلال الداخلي؟',
-          'ما العلامات التي تعني أن الركبة بحاجة لتقييم عاجل؟'
-        ]
-      },
-      {
-        id: 'sample-discharge',
-        code: 'DIS-2026',
-        title: 'ملخص خروج وتعليمات الأدوية بعد متابعة ضغط الدم',
-        category: 'ملخص خروج وأدوية',
-        date: '02 ديسمبر 2026',
-        statusSummary: 'خطة دوائية منتظمة ومتابعة منزلية للضغط',
-        overallStatus: 'مستقر مع الالتزام بالخطة',
-        badgeType: 'normal',
-        rawText: `DISCHARGE & MEDICATION SUMMARY
-Diagnosis: Essential Hypertension (well-controlled trend on follow-up).
-Medications:
-- Amlodipine 5 mg: 1 tablet once daily in the morning.
-- Atorvastatin 20 mg: 1 tablet once daily in the evening.
-Instructions:
-- Monitor home blood pressure twice weekly and keep a log.
-- Reduce excess dietary sodium; maintain regular light aerobic activity as approved.
-- Seek prompt medical advice if severe headache, chest pain, or dizziness occurs.`,
-        plainOverview:
-          'يلخّص هذا المستند متابعة ارتفاع ضغط الدم الأساسي مع اتجاه مستقر، ويتضمن دواءً للتحكم بضغط الدم يُؤخذ صباحاً وآخر لخفض الكوليسترول يُؤخذ مساءً. تتركز التعليمات على الانتظام في الدواء، وتقليل الملح الزائد، وتسجيل قراءات الضغط في المنزل لمشاركتها مع الطبيب في الموعد القادم.',
-        keyNotes: [
-          'أملوديبين 5 ملغ يُؤخذ مرة واحدة يومياً صباحاً، وأتورفاستاتين 20 ملغ مرة واحدة يومياً مساءً.',
-          'الالتزام اليومي وتسجيل قراءات الضغط المنزلية يساعدان الطبيب في تقييم استجابة الجسم.',
-          'توضيح الأعراض التي تستدعي مراجعة طبية عاجلة جزء أساسي من خطة الأمان.'
-        ],
-        terms: [
-          {
-            term: 'Essential Hypertension — ارتفاع ضغط الدم الأساسي',
-            badge: 'يحتاج متابعة',
-            simpleMeaning: 'ارتفاع مزمن في ضغط الدم لا يرتبط بسبب مرضي واحد مباشر محدد، ويُدار بالالتزام ونمط الحياة.',
-            contextNote: 'يُشار في الملخص إلى اتجاه مستقر أثناء المتابعة.'
-          },
-          {
-            term: 'Amlodipine — أملوديبين',
-            badge: 'طبيعي',
-            simpleMeaning: 'دواء يساعد على إرخاء وتوسيع الأوعية الدموية لتسهيل مرور الدم وخفض ضغط الدم.',
-            contextNote: 'الجرعة المذكورة: 5 ملغ مرة واحدة يومياً صباحاً.'
-          },
-          {
-            term: 'Atorvastatin — أتورفاستاتين',
-            badge: 'طبيعي',
-            simpleMeaning: 'دواء من مجموعة الستاتين يُستخدم لخفض الكوليسترول الضار ودعم صحة الأوعية الدموية.',
-            contextNote: 'الجرعة المذكورة: 20 ملغ مرة واحدة يومياً مساءً.'
-          }
-        ],
-        doctorQuestions: [
-          'ماذا أفعل إذا نسيت جرعة صباحية أو مسائية في يوم ما؟',
-          'ما هي القراءات المستهدفة لضغط الدم في المنزل بالنسبة لحالتي؟',
-          'هل هناك أعراض جانبية شائعة لهذين الدواءين يجب أن أراقبها في الأسابيع الأولى؟'
-        ]
-      }
+    const STORAGE_KEY = "diabetes_demo_records_v1";
+
+    const defaultRecords = [
+      { dt: "2026-12-04 08:00", glucose: 108, context: "صائم", exercise: 30, med: "مجدول" },
+      { dt: "2026-12-04 21:30", glucose: 188, context: "بعد العشاء", exercise: 0, med: "مجدول" },
+      { dt: "2026-12-05 08:15", glucose: 112, context: "صائم", exercise: 25, med: "مجدول" },
+      { dt: "2026-12-05 21:40", glucose: 194, context: "بعد العشاء", exercise: 10, med: "مجدول" },
+      { dt: "2026-12-06 15:00", glucose: 142, context: "بعد الغداء", exercise: 30, med: "مجدول" },
+      { dt: "2026-12-07 21:20", glucose: 182, context: "بعد العشاء", exercise: 0, med: "مجدول" },
+      { dt: "2026-12-08 08:05", glucose: 105, context: "صائم", exercise: 35, med: "مجدول" }
     ];
 
-    // -----------------------------------------------------------------------
-    // 2. Application State
-    // -----------------------------------------------------------------------
-    const appState = {
-      currentScreen: 'home',
-      selectedDocType: 'تحاليل مخبرية',
-      selectedLevel: 'بسيط جداً للمريض',
-      selectedSampleId: null,
-      uploadedFile: null, // { name, size, type, base64, textContent }
-      savedReports: [...SAMPLE_REPORTS],
-      activeReport: SAMPLE_REPORTS[0],
-      activeTermFilter: 'all',
-      historyCategory: 'all',
-      isAnalyzing: false,
-      chatHistoryByReport: {
-        'sample-cbc': [
-          {
-            role: 'assistant',
-            text: 'أهلاً بك! أنا مساعدك الطبي التفاعلي. قرأت ملخص «تحليل صورة الدم الكاملة ومخزون الحديد». اسألني بأي لغة بسيطة عن أي رقم أو مصطلح أو سؤال تود طرحه على طبيبك.'
-          }
-        ],
-        'sample-mri': [
-          {
-            role: 'assistant',
-            text: 'أهلاً بك! يمكنني مساعدتك في فهم مصطلحات تقرير الرنين المغناطيسي للركبة اليمنى وتوضيح الفروق بين الأربطة والغضروف والارتشاح بلغة مبسطة.'
-          }
-        ],
-        'sample-discharge': [
-          {
-            role: 'assistant',
-            text: 'أهلاً بك! يمكنني توضيح دور الأدوية المذكورة في ملخص الخروج وأهمية تسجيل قراءات الضغط المنزلية وتجهيز أسئلتك للطبيب.'
-          }
-        ]
-      }
-    };
+    let records = loadRecords();
+    let chart;
 
-    // -----------------------------------------------------------------------
-    // 3. Navigation & Screen Switching
-    // -----------------------------------------------------------------------
-    function navigateTo(screenName) {
-      const validScreens = ['home', 'summary', 'history'];
-      if (!validScreens.includes(screenName)) return;
-
-      appState.currentScreen = screenName;
-
-      document.querySelectorAll('.screen-view').forEach((el) => {
-        el.classList.add('hidden');
-      });
-
-      const targetSection = document.getElementById(`screen-${screenName}`);
-      if (targetSection) {
-        targetSection.classList.remove('hidden');
-        targetSection.classList.remove('screen-enter');
-        void targetSection.offsetWidth; // trigger reflow for smooth transition
-        targetSection.classList.add('screen-enter');
-      }
-
-      // Update nav buttons active styling
-      document.querySelectorAll('.nav-btn').forEach((btn) => {
-        const isActive = btn.getAttribute('data-nav') === screenName;
-        if (isActive) {
-          btn.className = btn.className
-            .replace(/bg-white text-slate-900 shadow-xs/g, '')
-            .replace(/text-slate-600 hover:text-slate-900/g, '');
-          btn.classList.add('bg-white', 'text-teal-800', 'shadow-xs');
-          btn.classList.remove('text-slate-600');
-        } else {
-          btn.classList.remove('bg-white', 'text-teal-800', 'shadow-xs');
-          btn.classList.add('text-slate-600', 'hover:text-slate-900');
-        }
-      });
-
-      if (screenName === 'summary') {
-        renderSummaryScreen();
-      } else if (screenName === 'history') {
-        renderHistoryList();
-      }
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      lucide.createIcons();
+    function loadRecords() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultRecords));
+      return [...defaultRecords];
     }
 
-    // -----------------------------------------------------------------------
-    // 4. Home Screen Controls (Samples, File Upload, Type & Level)
-    // -----------------------------------------------------------------------
-    function renderSampleCards() {
-      const container = document.getElementById('sample-cards-container');
-      if (!container) return;
+    function saveRecords() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
 
-      container.innerHTML = SAMPLE_REPORTS.map((sample) => {
-        const isSelected = appState.selectedSampleId === sample.id;
+    function resetDemoData() {
+      records = [...defaultRecords];
+      saveRecords();
+      renderAll();
+      document.getElementById("ai-output").innerHTML =
+        "اضغط على الزر لقراءة السجلات المحفوظة وعرض ملخص مبسط للأنماط ونصائح عامة آمنة.";
+    }
+
+    function switchScreen(name) {
+      ["add", "log", "ai"].forEach((s) => {
+        document.getElementById("screen-" + s).classList.toggle("active", s === name);
+        document.getElementById("tab-" + s).classList.toggle("active", s === name);
+      });
+    }
+
+    function statusInfo(g) {
+      if (g < 70) return { label: "منخفض", cls: "b-warn" };
+      if (g > 180) return { label: "مرتفع", cls: "b-high" };
+      return { label: "ضمن النطاق", cls: "b-ok" };
+    }
+
+    function addReading(e) {
+      e.preventDefault();
+      const rawDt = document.getElementById("datetime").value;
+      const formattedDt = rawDt.replace("T", " ");
+      const rec = {
+        dt: formattedDt,
+        glucose: Number(document.getElementById("glucose").value),
+        context: document.getElementById("context").value,
+        exercise: Number(document.getElementById("exercise").value || 0),
+        med: document.getElementById("med").value || "مجدول"
+      };
+      records.push(rec);
+      saveRecords();
+      e.target.reset();
+      renderAll();
+      if (document.getElementById("screen-ai").classList.contains("active")) {
+        generateAISummary();
+      } else {
+        switchScreen("log");
+      }
+    }
+
+    function renderAll() {
+      const logsEl = document.getElementById("mobile-logs");
+      logsEl.innerHTML = [...records].reverse().map((r) => {
+        const st = statusInfo(r.glucose);
         return `
-          <button
-            type="button"
-            onclick="loadSampleIntoForm('${sample.id}')"
-            class="text-right p-3.5 rounded-2xl border transition-all flex flex-col justify-between gap-2 ${
-              isSelected
-                ? 'border-teal-500 bg-teal-50/70 ring-2 ring-teal-500/20'
-                : 'border-slate-200 bg-slate-50/50 hover:bg-white hover:border-teal-300'
-            }"
-          >
-            <div>
-              <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-white text-teal-700 border border-teal-100 mb-1.5">
-                ${sample.category}
-              </span>
-              <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 line-clamp-2 leading-snug">
-                ${sample.title}
-              </h3>
+          <div class="log-item">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${r.glucose} mg/dL</strong>
+              <span class="badge ${st.cls}">${st.label}</span>
             </div>
-            <span class="text-[11px] font-bold text-teal-700 flex items-center gap-1">
-              <span>${isSelected ? 'تم تحميل النموذج' : 'اختيار النموذج'}</span>
-              <i data-lucide="arrow-left" class="w-3 h-3"></i>
-            </span>
-          </button>
+            <div>${r.dt} | ${r.context}</div>
+            <small style="color:#64748b;">رياضة: ${r.exercise} د | دواء: ${r.med}</small>
+          </div>
         `;
-      }).join('');
+      }).join("");
 
-      lucide.createIcons();
+      const avg = records.length
+        ? Math.round(records.reduce((a, b) => a + b.glucose, 0) / records.length)
+        : 0;
+      const max = records.length ? Math.max(...records.map((r) => r.glucose)) : 0;
+
+      document.getElementById("kpi-avg").textContent = avg;
+      document.getElementById("kpi-max").textContent = max;
+      document.getElementById("kpi-count").textContent = records.length;
+
+      const tbody = document.getElementById("web-table");
+      tbody.innerHTML = [...records].reverse().map((r) => {
+        const st = statusInfo(r.glucose);
+        return `
+          <tr>
+            <td>${r.dt}</td>
+            <td><strong>${r.glucose}</strong> mg/dL</td>
+            <td>${r.context}</td>
+            <td>${r.exercise} د</td>
+            <td><span class="badge ${st.cls}">${st.label}</span></td>
+          </tr>
+        `;
+      }).join("");
+
+      renderChart();
     }
 
-    function loadSampleIntoForm(sampleId) {
-      const sample = SAMPLE_REPORTS.find((s) => s.id === sampleId);
-      if (!sample) return;
-
-      appState.selectedSampleId = sample.id;
-      appState.uploadedFile = null;
-      document.getElementById('uploaded-file-pill').classList.add('hidden');
-      document.getElementById('image-preview-box').classList.add('hidden');
-
-      document.getElementById('report-title-input').value = sample.title;
-      document.getElementById('report-text-input').value = sample.rawText;
-      updateCharCounter();
-
-      selectDocType(sample.category);
-      renderSampleCards();
-      showToast(`تم تحميل نموذج: ${sample.title}`, 'info');
-    }
-
-    function selectDocType(docType) {
-      appState.selectedDocType = docType;
-      document.querySelectorAll('.doctype-btn').forEach((btn) => {
-        const active = btn.getAttribute('data-doctype') === docType;
-        if (active) {
-          btn.classList.add('border-teal-500', 'bg-teal-50/70', 'text-teal-950', 'ring-2', 'ring-teal-500/20');
-          btn.classList.remove('border-slate-200', 'bg-white', 'text-slate-700');
-        } else {
-          btn.classList.remove('border-teal-500', 'bg-teal-50/70', 'text-teal-950', 'ring-2', 'ring-teal-500/20');
-          btn.classList.add('border-slate-200', 'bg-white', 'text-slate-700');
+    function renderChart() {
+      const ctx = document.getElementById("glucoseChart").getContext("2d");
+      if (chart) chart.destroy();
+      chart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: records.map((r) => r.dt),
+          datasets: [{
+            label: "قراءات السكر التجريبية (mg/dL)",
+            data: records.map((r) => r.glucose),
+            borderColor: "#0284c7",
+            backgroundColor: "rgba(2, 132, 199, 0.15)",
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: true } }
         }
       });
     }
 
-    function selectExplanationLevel(level) {
-      appState.selectedLevel = level;
-      document.querySelectorAll('.level-btn').forEach((btn) => {
-        const active = btn.getAttribute('data-level') === level;
-        if (active) {
-          btn.classList.add('border-teal-500', 'bg-teal-50/60', 'ring-2', 'ring-teal-500/20');
-          btn.classList.remove('border-slate-200', 'bg-white');
-        } else {
-          btn.classList.remove('border-teal-500', 'bg-teal-50/60', 'ring-2', 'ring-teal-500/20');
-          btn.classList.add('border-slate-200', 'bg-white');
-        }
-      });
-    }
-
-    function updateCharCounter() {
-      const textarea = document.getElementById('report-text-input');
-      const counter = document.getElementById('char-counter');
-      if (textarea && counter) {
-        counter.textContent = `${textarea.value.length.toLocaleString('ar-EG')} حرف`;
-      }
-    }
-
-    function clearInputDraft() {
-      appState.selectedSampleId = null;
-      appState.uploadedFile = null;
-      document.getElementById('report-title-input').value = '';
-      document.getElementById('report-text-input').value = '';
-      document.getElementById('uploaded-file-pill').classList.add('hidden');
-      document.getElementById('image-preview-box').classList.add('hidden');
-      document.getElementById('file-input').value = '';
-      updateCharCounter();
-      renderSampleCards();
-      showToast('تم مسح حقول الإدخال', 'info');
-    }
-
-    // File Picker & Drag-and-Drop Setup
-    function setupFileDropzone() {
-      const dropzone = document.getElementById('dropzone');
-      const fileInput = document.getElementById('file-input');
-      const removeFileBtn = document.getElementById('remove-file-btn');
-
-      dropzone.addEventListener('click', (e) => {
-        if (e.target.closest('#remove-file-btn')) return;
-        fileInput.click();
-      });
-
-      dropzone.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          fileInput.click();
-        }
-      });
-
-      ['dragenter', 'dragover'].forEach((evtName) => {
-        dropzone.addEventListener(evtName, (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          dropzone.classList.add('border-teal-500', 'bg-teal-50/60');
-        });
-      });
-
-      ['dragleave', 'drop'].forEach((evtName) => {
-        dropzone.addEventListener(evtName, (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          dropzone.classList.remove('border-teal-500', 'bg-teal-50/60');
-        });
-      });
-
-      dropzone.addEventListener('drop', (e) => {
-        const files = e.dataTransfer?.files;
-        if (files && files.length > 0) {
-          handleSelectedFile(files[0]);
-        }
-      });
-
-      fileInput.addEventListener('change', (e) => {
-        const files = e.target.files;
-        if (files && files.length > 0) {
-          handleSelectedFile(files[0]);
-        }
-      });
-
-      removeFileBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        appState.uploadedFile = null;
-        fileInput.value = '';
-        document.getElementById('uploaded-file-pill').classList.add('hidden');
-        document.getElementById('image-preview-box').classList.add('hidden');
-      });
-    }
-
-    function handleSelectedFile(file) {
-      const sizeKb = Math.max(1, Math.round(file.size / 1024));
-      const pill = document.getElementById('uploaded-file-pill');
-      document.getElementById('uploaded-file-name').textContent = file.name;
-      document.getElementById('uploaded-file-size').textContent = `${sizeKb} KB`;
-      pill.classList.remove('hidden');
-
-      const titleInput = document.getElementById('report-title-input');
-      if (!titleInput.value.trim()) {
-        titleInput.value = file.name.replace(/\.[^/.]+$/, '');
+    function localPatternSummary() {
+      if (!records.length) {
+        return "لا توجد سجلات تجريبية حالية لتحليلها.";
       }
 
-      appState.selectedSampleId = null;
-      renderSampleCards();
+      const total = records.length;
+      const avg = Math.round(records.reduce((sum, r) => sum + r.glucose, 0) / total);
+      const highCount = records.filter((r) => r.glucose > 180).length;
+      const lowCount = records.filter((r) => r.glucose < 70).length;
+      const afterDinnerHigh = records.filter((r) => r.context === "بعد العشاء" && r.glucose > 180).length;
+      const lowExerciseCount = records.filter((r) => r.exercise < 15).length;
+      const latest = records[records.length - 1];
+      const latestStatus = statusInfo(latest.glucose).label;
 
-      const previewBox = document.getElementById('image-preview-box');
-      const previewImg = document.getElementById('preview-img-el');
-
-      if (file.type.startsWith('image/')) {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const dataUrl = ev.target.result;
-          const base64 = dataUrl.split(',')[1] || '';
-          appState.uploadedFile = {
-            name: file.name,
-            size: file.size,
-            type: file.type,
-            base64,
-            textContent: ''
-          };
-          previewImg.src = dataUrl;
-          previewBox.classList.remove('hidden');
-        };
-        reader.readAsDataURL(file);
-        showToast(`تم إرفاق الصورة: ${file.name}`, 'success');
-      } else {
-        previewBox.classList.add('hidden');
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const text = typeof ev.target.result === 'string' ? ev.target.result : '';
-          // Filter out binary PDF garbage if not readable text
-          const isReadableText = text && !text.includes('%PDF-');
-          appState.uploadedFile = {
-            name: file.name,
-            size: file.size,
-            type: file.type || 'text/plain',
-            base64: '',
-            textContent: isReadableText ? text : ''
-          };
-          if (isReadableText && text.trim()) {
-            const currentArea = document.getElementById('report-text-input');
-            if (!currentArea.value.trim()) {
-              currentArea.value = text.trim();
-              updateCharCounter();
-            }
-          }
-        };
-        reader.readAsText(file);
-        showToast(`تم إرفاق الملف: ${file.name}`, 'success');
-      }
+      let summary = `<strong>ملخص الأنماط (حسب البيانات الحالية - ${total} سجلات):</strong><br>`;
+      summary += `• متوسط القراءات الحالي: <strong>${avg} mg/dL</strong>.<br>`;
+      summary += `• عدد القراءات المرتفعة (&gt; 180): <strong>${highCount}</strong> | المنخفضة (&lt; 70): <strong>${lowCount}</strong>.<br>`;
+      summary += `• ارتفاع القراءات بعد العشاء: <strong>${afterDinnerHigh}</strong> من السجلات.<br>`;
+      summary += `• السجلات التي يقل فيها النشاط البدني عن 15 دقيقة: <strong>${lowExerciseCount}</strong>.<br>`;
+      summary += `• آخر قراءة مسجلة: <strong>${latest.glucose} mg/dL</strong> (${latest.context} - ${latestStatus}).<br>`;
+      summary += `<br><strong>نصائح عامة آمنة:</strong> استمر في تسجيل القراءات بانتظام مع توضيح توقيت الوجبات والنشاط البدني، وراجع الطبيب المختص لأي قرار علاجي أو تعديل أدوية.`;
+      return summary;
     }
 
-    // -----------------------------------------------------------------------
-    // 5. AI Document Analysis (Gemini API with Structured JSON + Smart Fallback)
-    // -----------------------------------------------------------------------
-    async function startAnalysis() {
-      const titleInput = document.getElementById('report-title-input').value.trim();
-      const rawText = document.getElementById('report-text-input').value.trim();
-      const attached = appState.uploadedFile;
+    async function generateAISummary() {
+      const box = document.getElementById("ai-output");
+      const apiKey = document.getElementById("apiKey").value.trim();
 
-      if (!rawText && !attached) {
-        showToast('يرجى إدخال نص التقرير أو إرفاق ملف أو اختيار نموذج جاهز أولاً.', 'warning');
+      if (!apiKey) {
+        box.innerHTML = localPatternSummary();
         return;
       }
 
-      // If user clicked a sample and left text untouched, use that sample directly or enrich it
-      if (appState.selectedSampleId && !attached) {
-        const matchedSample = SAMPLE_REPORTS.find((s) => s.id === appState.selectedSampleId);
-        if (matchedSample && matchedSample.rawText.trim() === rawText && matchedSample.category === appState.selectedDocType && appState.selectedLevel === 'بسيط جداً للمريض') {
-          appState.activeReport = {
-            ...matchedSample,
-            title: titleInput || matchedSample.title,
-            date: new Date().toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' })
-          };
-          ensureChatInitialized(appState.activeReport.id, appState.activeReport.title);
-          navigateTo('summary');
-          return;
-        }
-      }
-
-      appState.isAnalyzing = true;
-      navigateTo('summary');
-      setSummaryLoadingState(true);
-
-      const reportId = 'rep-' + Date.now();
-      const formattedDate = new Date().toLocaleDateString('ar-EG', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      });
-
-      const effectiveTitle =
-        titleInput ||
-        (attached ? `تقرير: ${attached.name}` : `${appState.selectedDocType} — تقرير طبي`);
-
-      const effectiveText =
-        rawText ||
-        (attached ? `ملف مرفق باسم (${attached.name}) من نوع ${appState.selectedDocType}.` : '');
-
+      box.innerHTML = "جاري تحليل السجلات عبر الذكاء الاصطناعي...";
       try {
-        const aiResult = await analyzeWithGemini({
-          title: effectiveTitle,
-          category: appState.selectedDocType,
-          level: appState.selectedLevel,
-          text: effectiveText,
-          imageFile: attached && attached.base64 ? attached : null
-        });
-
-        const newReport = {
-          id: reportId,
-          code: 'AI-' + String(Math.floor(100 + Math.random() * 900)),
-          title: effectiveTitle,
-          category: appState.selectedDocType,
-          level: appState.selectedLevel,
-          date: formattedDate,
-          statusSummary: aiResult.statusSummary || 'تم تبسيط التقرير — يُنصح بمراجعة الطبيب',
-          overallStatus: aiResult.overallStatus || 'يحتاج متابعة طبية',
-          rawText: effectiveText || 'مرفق صورة تقرير طبي تم تحليلها بصرياً.',
-          plainOverview: aiResult.plainOverview,
-          keyNotes: aiResult.keyNotes || [],
-          terms: aiResult.terms || [],
-          doctorQuestions: aiResult.doctorQuestions || []
-        };
-
-        appState.activeReport = newReport;
-        appState.savedReports.unshift(newReport);
-        updateHistoryBadge();
-        ensureChatInitialized(newReport.id, newReport.title);
-      } catch (err) {
-        // Graceful fallback to structured local simplification so the user always gets a rich result
-        const fallbackReport = buildLocalFallbackReport({
-          id: reportId,
-          title: effectiveTitle,
-          category: appState.selectedDocType,
-          level: appState.selectedLevel,
-          date: formattedDate,
-          text: effectiveText
-        });
-        appState.activeReport = fallbackReport;
-        appState.savedReports.unshift(fallbackReport);
-        updateHistoryBadge();
-        ensureChatInitialized(fallbackReport.id, fallbackReport.title);
-      } finally {
-        appState.isAnalyzing = false;
-        setSummaryLoadingState(false);
-        renderSummaryScreen();
-      }
-    }
-
-    async function analyzeWithGemini({ title, category, level, text, imageFile }) {
-      const apiKey = ''; // Injected automatically at runtime in supported environments
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-      const systemInstruction = `أنت مساعد توضيحي طبي عربي اسمك "ملخصي الطبي | MedClarify".
-مهمتك تبسيط التقارير والتحاليل الطبية للمريض بلغة عربية واضحة، رحيمة، دقيقة، ومنظمة.
-التزم تماماً بما يلي:
-1. اضبط مستوى الشرح والعمق حسب المستوى المطلوب: "${level}".
-2. ترجم المصطلحات والمؤشرات الطبية المهمة إلى لغة يومية مفهومة مع ذكر حالتها ضمن إحدى القيم الثلاث حصراً: "طبيعي" أو "يحتاج متابعة" أو "مرتفع/منخفض".
-3. اذكر بوضوح أن هذا الشرح تعليمي لتبسيط الفهم ولا يُعدّ تشخيصاً طبياً أو بديلاً عن استشارة الطبيب المختص.
-4. أعد الإجابة بصيغة JSON مطابقة للمخطط المطلوب فقط.`;
-
-      const userPrompt = `عنوان التقرير: ${title}
-نوع المستند: ${category}
-مستوى الشرح المطلوب: ${level}
-محتوى التقرير:
-${text}`;
-
-      const parts = [{ text: userPrompt }];
-      if (imageFile && imageFile.base64) {
-        parts.push({
-          inlineData: {
-            mimeType: imageFile.type || 'image/png',
-            data: imageFile.base64
-          }
-        });
-      }
-
-      const payload = {
-        contents: [{ role: 'user', parts }],
-        systemInstruction: { parts: [{ text: systemInstruction }] },
-        generationConfig: {
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: 'OBJECT',
-            properties: {
-              overallStatus: { type: 'STRING' },
-              statusSummary: { type: 'STRING' },
-              plainOverview: { type: 'STRING' },
-              keyNotes: { type: 'ARRAY', items: { type: 'STRING' } },
-              terms: {
-                type: 'ARRAY',
-                items: {
-                  type: 'OBJECT',
-                  properties: {
-                    term: { type: 'STRING' },
-                    badge: { type: 'STRING', enum: ['طبيعي', 'يحتاج متابعة', 'مرتفع/منخفض'] },
-                    simpleMeaning: { type: 'STRING' },
-                    contextNote: { type: 'STRING' }
-                  },
-                  required: ['term', 'badge', 'simpleMeaning', 'contextNote']
-                }
-              },
-              doctorQuestions: { type: 'ARRAY', items: { type: 'STRING' } }
-            },
-            required: ['overallStatus', 'statusSummary', 'plainOverview', 'keyNotes', 'terms', 'doctorQuestions']
-          }
-        }
-      };
-
-      const maxRetries = 2;
-      let delay = 1000;
-
-      for (let attempt = 0; attempt <= maxRetries; attempt++) {
-        try {
-          const response = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-
-          if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-          }
-
-          const data = await response.json();
-          const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (!rawJson) {
-            throw new Error('Empty AI response');
-          }
-
-          return JSON.parse(rawJson);
-        } catch (error) {
-          if (attempt === maxRetries) {
-            throw error;
-          }
-          await new Promise((res) => setTimeout(res, delay));
-          delay *= 2;
-        }
-      }
-    }
-
-    function buildLocalFallbackReport({ id, title, category, level, date, text }) {
-      const hasLowOrHigh = /(low|high|elevated|abnormal|مرتفع|منخفض|انخفاض|ارتفاع)/i.test(text);
-      const extractedLines = text
-        .split(/\r?\n/)
-        .map((l) => l.trim())
-        .filter((l) => l.length > 4)
-        .slice(0, 3);
-
-      const levelIntro =
-        level === 'بسيط جداً للمريض'
-          ? 'بأسلوب مبسّط جداً بعيداً عن التعقيد الطبي: '
-          : level === 'تفصيلي'
-          ? 'بشرح تفصيلي يربط المؤشرات الواردة في النص بالاعتبارات السريرية العامة: '
-          : 'بشرح متوازن يوضح المعنى اليومي والمصطلحات الواردة في التقرير: ';
-
-      return {
-        id,
-        code: 'LOC-' + String(Math.floor(100 + Math.random() * 900)),
-        title,
-        category,
-        level,
-        date,
-        overallStatus: hasLowOrHigh ? 'يحتاج متابعة طبية' : 'للمراجعة مع الطبيب',
-        statusSummary: hasLowOrHigh
-          ? 'تتضمن النصوص مؤشرات تحتاج مراجعة وتوضيحاً مع الطبيب'
-          : 'تم تبسيط نص التقرير وتجهيز نقاط الفهم والأسئلة للطبيب',
-        plainOverview: `${levelIntro}يبدو أن هذا المستند يندرج ضمن (${category}) ويتناول تفاصيل ومؤشرات طبية تحتاج إلى قراءة متأنية مع طبيبك المختص الذي يعرف تاريخك الصحي الكامل. ${
-          extractedLines.length ? `من أبرز ما ورد في النص: ${extractedLines.join(' — ')}.` : ''
-        }`,
-        keyNotes: [
-          'قراءة أي نتيجة مخبرية أو شعاعية أو وصفة دوائية تكتمل فقط بربطها بالأعراض والفحص السريري.',
-          'احتفظ بنسخة واضحة من التقرير الأصلي وأي فحوصات سابقة لمقارنة التغيرات.',
-          'هذا الملخص توعوي لتسهيل الفهم وليس تشخيصاً طبياً.'
-        ],
-        terms: [
+        const prompt = `حلل السجلات التجريبية التالية للسكر واكتب ملخصًا قصيرًا للأنماط ونصائح عامة آمنة فقط دون تقديم أي أوامر أو تعديلات على الأدوية:\n${JSON.stringify(records)}`;
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
           {
-            term: 'Reference Range — المعدل المرجعي',
-            badge: 'طبيعي',
-            simpleMeaning: 'النطاق الإحصائي المعتاد الذي تقع فيه نتائج أغلب الأشخاص الأصحاء في المختبر نفسه.',
-            contextNote: 'قد يختلف اختلافاً طفيفاً من مختبر لآخر حسب الأجهزة وطرق القياس.'
-          },
-          {
-            term: 'Clinical Correlation — الربط السريري',
-            badge: 'يحتاج متابعة',
-            simpleMeaning: 'مقارنة نتيجة الفحص أو الأشعة بأعراضك الفعلية وتاريخك الصحي وفحص الطبيب المباشر.',
-            contextNote: 'الرقم أو الوصف وحده لا يكفي غالباً للحكم النهائي دون الربط السريري.'
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }]
+            })
           }
-        ],
-        doctorQuestions: [
-          'ما هي النقاط الأهم في هذا التقرير بالنسبة لحالتي الصحية الحالية؟',
-          'هل أحتاج إلى إجراء فحص متابعة أو تعديل في الخطة العلاجية الحالية؟',
-          'ما الأعراض التي ينبغي أن أراقبها وأتواصل مع العيادة إذا ظهرت؟'
-        ]
-      };
-    }
-
-    // -----------------------------------------------------------------------
-    // 6. Rendering Summary Screen & Term Filtering
-    // -----------------------------------------------------------------------
-    function setSummaryLoadingState(isLoading) {
-      const loadingEl = document.getElementById('ai-loading-state');
-      const contentEl = document.getElementById('ai-summary-content');
-      if (isLoading) {
-        loadingEl.classList.remove('hidden');
-        contentEl.classList.add('hidden');
-      } else {
-        loadingEl.classList.add('hidden');
-        contentEl.classList.remove('hidden');
-      }
-    }
-
-    function renderSummaryScreen() {
-      const report = appState.activeReport || SAMPLE_REPORTS[0];
-
-      document.getElementById('summary-doctype-badge').textContent = report.category || 'تقرير طبي';
-      document.getElementById('summary-level-badge').textContent = `مستوى الشرح: ${report.level || appState.selectedLevel}`;
-      document.getElementById('summary-date-label').textContent = report.date || '';
-      document.getElementById('summary-report-title').textContent = report.title || 'ملخص التقرير الطبي';
-
-      const overallPill = document.getElementById('overall-status-pill');
-      overallPill.textContent = report.overallStatus || 'يحتاج متابعة طبية';
-      overallPill.className = 'px-3 py-1 rounded-full text-xs font-extrabold border ' + getStatusBadgeClasses(report.overallStatus);
-
-      document.getElementById('plain-overview-text').textContent = report.plainOverview || '';
-
-      const notesList = document.getElementById('key-notes-list');
-      notesList.innerHTML = (report.keyNotes || [])
-        .map((note) => `<li>${escapeHtml(note)}</li>`)
-        .join('');
-
-      document.getElementById('original-excerpt-text').textContent = report.rawText || '';
-
-      // Render Questions for Doctor
-      const qList = document.getElementById('doctor-questions-list');
-      qList.innerHTML = (report.doctorQuestions || [])
-        .map(
-          (q, idx) => `
-          <button
-            type="button"
-            onclick="askQuestionInDrawer(${idx})"
-            class="w-full text-right p-3.5 rounded-2xl border border-slate-200/80 hover:border-teal-400 bg-slate-50/60 hover:bg-teal-50/50 transition-all group flex items-start justify-between gap-2.5"
-          >
-            <div class="flex items-start gap-2.5">
-              <span class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-teal-700 font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
-                ${idx + 1}
-              </span>
-              <span class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed">${escapeHtml(q)}</span>
-            </div>
-            <i data-lucide="message-circle" class="w-4 h-4 text-slate-400 group-hover:text-teal-600 shrink-0 mt-1"></i>
-          </button>
-        `
-        )
-        .join('');
-
-      filterTerms(appState.activeTermFilter);
-      updateQaDrawerHeader();
-      lucide.createIcons();
-    }
-
-    function filterTerms(filterKey) {
-      appState.activeTermFilter = filterKey;
-      const report = appState.activeReport || SAMPLE_REPORTS[0];
-      const grid = document.getElementById('medical-terms-grid');
-
-      // Highlight active filter button
-      document.querySelectorAll('.term-filter-btn').forEach((btn) => {
-        const isCurrent = btn.getAttribute('data-term-filter') === filterKey;
-        if (isCurrent) {
-          btn.classList.add('ring-2', 'ring-slate-900/25', 'scale-[1.02]');
-        } else {
-          btn.classList.remove('ring-2', 'ring-slate-900/25', 'scale-[1.02]');
-        }
-      });
-
-      const terms = report.terms || [];
-      const filtered =
-        filterKey === 'all'
-          ? terms
-          : terms.filter((t) => t.badge === filterKey);
-
-      if (!filtered.length) {
-        grid.innerHTML = `
-          <div class="col-span-full text-center py-8 px-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-xs sm:text-sm text-slate-500">
-            لا توجد مصطلحات مسجلة تحت تصنيف «${escapeHtml(filterKey)}» في هذا التقرير.
-          </div>
-        `;
-        return;
-      }
-
-      grid.innerHTML = filtered
-        .map(
-          (item) => `
-          <div class="p-4 rounded-2xl border border-slate-200/80 bg-slate-50/40 hover:bg-white hover:shadow-soft transition-all flex flex-col justify-between gap-3">
-            <div class="space-y-2">
-              <div class="flex items-start justify-between gap-2">
-                <h3 class="text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(item.term)}</h3>
-                <span class="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${getStatusBadgeClasses(item.badge)}">
-                  ${escapeHtml(item.badge)}
-                </span>
-              </div>
-              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${escapeHtml(item.simpleMeaning)}</p>
-            </div>
-            <p class="text-[11px] text-slate-500 bg-white border border-slate-100 rounded-xl px-3 py-2 leading-relaxed">
-              <strong class="text-slate-700">ملاحظة:</strong> ${escapeHtml(item.contextNote)}
-            </p>
-          </div>
-        `
-        )
-        .join('');
-    }
-
-    function getStatusBadgeClasses(status) {
-      if (!status) return 'bg-slate-100 text-slate-700 border-slate-200';
-      if (status.includes('طبيعي') || status.includes('مستقر')) {
-        return 'bg-emerald-50 text-emerald-800 border-emerald-200';
-      }
-      if (status.includes('مرتفع') || status.includes('منخفض')) {
-        return 'bg-rose-50 text-rose-800 border-rose-200';
-      }
-      return 'bg-amber-50 text-amber-800 border-amber-200';
-    }
-
-    function toggleOriginalExcerpt() {
-      const panel = document.getElementById('original-excerpt-panel');
-      const chevron = document.getElementById('excerpt-chevron');
-      const isHidden = panel.classList.contains('hidden');
-      panel.classList.toggle('hidden');
-      chevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
-    }
-
-    function copySummaryText() {
-      const report = appState.activeReport;
-      if (!report) return;
-
-      const summaryPlain = [
-        `التقرير: ${report.title}`,
-        `النوع: ${report.category}`,
-        `الخلاصة المبسطة: ${report.plainOverview}`,
-        '',
-        'أسئلة مقترحة للطبيب:',
-        ...(report.doctorQuestions || []).map((q, i) => `${i + 1}. ${q}`),
-        '',
-        'تنويه: شرح توعوي لتبسيط الفهم وليس تشخيصاً طبياً.'
-      ].join('\n');
-
-      navigator.clipboard?.writeText(summaryPlain).then(
-        () => showToast('تم نسخ الخلاصة والأسئلة المقترحة بنجاح', 'success'),
-        () => showToast('تعذّر النسخ التلقائي، يمكنك التحديد والنسخ مباشرة', 'info')
-      );
-    }
-
-    // -----------------------------------------------------------------------
-    // 7. Saved Reports / History Screen
-    // -----------------------------------------------------------------------
-    function setHistoryCategory(cat) {
-      appState.historyCategory = cat;
-      renderHistoryList();
-    }
-
-    function updateHistoryBadge() {
-      const badge = document.getElementById('history-count-badge');
-      if (badge) {
-        badge.textContent = String(appState.savedReports.length);
-      }
-    }
-
-    function renderHistoryList() {
-      const grid = document.getElementById('history-cards-grid');
-      const searchInput = document.getElementById('history-search-input');
-      const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
-      const cat = appState.historyCategory;
-
-      document.querySelectorAll('.hist-cat-btn').forEach((btn) => {
-        const isSelected = btn.getAttribute('data-cat') === cat;
-        if (isSelected) {
-          btn.className = 'hist-cat-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold bg-teal-600 text-white shadow-2xs transition-all';
-        } else {
-          btn.className = 'hist-cat-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all';
-        }
-      });
-
-      const filtered = appState.savedReports.filter((rep) => {
-        const matchesCat = cat === 'all' || rep.category === cat;
-        const haystack = `${rep.title} ${rep.category} ${rep.statusSummary} ${rep.plainOverview}`.toLowerCase();
-        const matchesSearch = !query || haystack.includes(query);
-        return matchesCat && matchesSearch;
-      });
-
-      if (!filtered.length) {
-        grid.innerHTML = `
-          <div class="col-span-full bg-white rounded-3xl border border-slate-200/80 p-10 text-center space-y-3 shadow-soft">
-            <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center">
-              <i data-lucide="folder-search" class="w-6 h-6"></i>
-            </div>
-            <h3 class="text-base font-extrabold text-slate-800">لا توجد تقارير مطابقة للبحث أو الفلتر</h3>
-            <p class="text-xs text-slate-500">جرّب تغيير كلمة البحث أو عرض جميع التصنيفات.</p>
-          </div>
-        `;
-        lucide.createIcons();
-        return;
-      }
-
-      grid.innerHTML = filtered
-        .map(
-          (rep) => `
-          <article class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-soft hover:shadow-elevated hover:border-teal-300 transition-all flex flex-col justify-between gap-4">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-teal-50 text-teal-800 border border-teal-200/70">
-                  ${escapeHtml(rep.category)}
-                </span>
-                <span class="text-[11px] text-slate-400 font-mono">${escapeHtml(rep.date)}</span>
-              </div>
-
-              <h2 class="text-base font-extrabold text-slate-900 leading-snug">
-                ${escapeHtml(rep.title)}
-              </h2>
-
-              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border ${getStatusBadgeClasses(rep.overallStatus)}">
-                <span>${escapeHtml(rep.statusSummary || rep.overallStatus)}</span>
-              </div>
-
-              <p class="text-xs text-slate-600 leading-relaxed line-clamp-3">
-                ${escapeHtml(rep.plainOverview)}
-              </p>
-            </div>
-
-            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onclick="openReportFromHistory('${rep.id}')"
-                class="flex-1 py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors"
-              >
-                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                <span>فتح الخلاصة والتحليل</span>
-              </button>
-
-              <button
-                type="button"
-                onclick="deleteReportFromHistory('${rep.id}')"
-                title="حذف من السجل"
-                class="p-2.5 rounded-xl border border-slate-200 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-600 text-slate-500 transition-colors"
-              >
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
-            </div>
-          </article>
-        `
-        )
-        .join('');
-
-      lucide.createIcons();
-    }
-
-    function openReportFromHistory(reportId) {
-      const found = appState.savedReports.find((r) => r.id === reportId);
-      if (!found) return;
-      appState.activeReport = found;
-      ensureChatInitialized(found.id, found.title);
-      navigateTo('summary');
-      showToast(`تم فتح التقرير: ${found.title}`, 'info');
-    }
-
-    function deleteReportFromHistory(reportId) {
-      if (appState.savedReports.length <= 1) {
-        showToast('يُفضل الإبقاء على تقرير واحد على الأقل في السجل للمعاينة.', 'warning');
-        return;
-      }
-      appState.savedReports = appState.savedReports.filter((r) => r.id !== reportId);
-      if (appState.activeReport?.id === reportId) {
-        appState.activeReport = appState.savedReports[0];
-      }
-      updateHistoryBadge();
-      renderHistoryList();
-      showToast('تم حذف التقرير من السجل المحفوظ', 'info');
-    }
-
-    // -----------------------------------------------------------------------
-    // 8. Interactive AI Follow-Up Q&A Drawer & Inline Ask
-    // -----------------------------------------------------------------------
-    function toggleQaDrawer(open) {
-      const drawer = document.getElementById('qa-drawer');
-      const backdrop = document.getElementById('qa-drawer-backdrop');
-      const currentReport = appState.activeReport || SAMPLE_REPORTS[0];
-      ensureChatInitialized(currentReport.id, currentReport.title);
-      updateQaDrawerHeader();
-      renderChatMessages();
-
-      if (open) {
-        backdrop.classList.remove('hidden');
-        requestAnimationFrame(() => {
-          drawer.classList.remove('-translate-x-full');
-        });
-        setTimeout(() => document.getElementById('qa-drawer-input')?.focus(), 180);
-      } else {
-        drawer.classList.add('-translate-x-full');
-        setTimeout(() => {
-          backdrop.classList.add('hidden');
-        }, 280);
-      }
-      lucide.createIcons();
-    }
-
-    function ensureChatInitialized(reportId, reportTitle) {
-      if (!appState.chatHistoryByReport[reportId]) {
-        appState.chatHistoryByReport[reportId] = [
-          {
-            role: 'assistant',
-            text: `أهلاً بك! أنا جاهز للإجابة عن أسئلتك حول «${reportTitle}» بلغة واضحة ومبسطة.`
-          }
-        ];
-      }
-    }
-
-    function updateQaDrawerHeader() {
-      const label = document.getElementById('qa-active-report-label');
-      const currentReport = appState.activeReport || SAMPLE_REPORTS[0];
-      if (label) {
-        label.textContent = `التقرير: ${currentReport.title}`;
-      }
-    }
-
-    function renderChatMessages() {
-      const currentReport = appState.activeReport || SAMPLE_REPORTS[0];
-      const messages = appState.chatHistoryByReport[currentReport.id] || [];
-      const container = document.getElementById('qa-messages-list');
-      if (!container) return;
-
-      container.innerHTML = messages
-        .map((msg) => {
-          const isUser = msg.role === 'user';
-          return `
-            <div class="flex ${isUser ? 'justify-start' : 'justify-end'}">
-              <div class="max-w-[85%] rounded-2xl px-4 py-3 text-xs sm:text-sm leading-relaxed shadow-2xs ${
-                isUser
-                  ? 'bg-teal-600 text-white rounded-br-sm'
-                  : 'bg-white text-slate-800 border border-slate-200/80 rounded-bl-sm'
-              }">
-                ${escapeHtml(msg.text)}
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-
-      container.scrollTop = container.scrollHeight;
-    }
-
-    function askQuestionInDrawer(questionIndex) {
-      const report = appState.activeReport || SAMPLE_REPORTS[0];
-      const question = report.doctorQuestions?.[questionIndex];
-      if (!question) return;
-      toggleQaDrawer(true);
-      sendChatQuestion(question);
-    }
-
-    function handleDrawerChatSubmit(event) {
-      event.preventDefault();
-      const input = document.getElementById('qa-drawer-input');
-      const q = input.value.trim();
-      if (!q) return;
-      input.value = '';
-      sendChatQuestion(q);
-    }
-
-    function handleQuickInlineAsk(event) {
-      event.preventDefault();
-      const input = document.getElementById('inline-qa-input');
-      const q = input.value.trim();
-      if (!q) return;
-      input.value = '';
-      sendChatQuestion(q, true);
-    }
-
-    async function sendChatQuestion(questionText, showInlineResult = false) {
-      const report = appState.activeReport || SAMPLE_REPORTS[0];
-      ensureChatInitialized(report.id, report.title);
-      const history = appState.chatHistoryByReport[report.id];
-
-      history.push({ role: 'user', text: questionText });
-      renderChatMessages();
-
-      const inlineBox = document.getElementById('inline-qa-latest');
-      if (showInlineResult && inlineBox) {
-        inlineBox.classList.remove('hidden');
-        inlineBox.innerHTML = `<span class="text-teal-700 font-bold">جاري صياغة إجابة مبسطة...</span>`;
-      }
-
-      const replyText = await generateFollowUpAnswer(report, questionText);
-      history.push({ role: 'assistant', text: replyText });
-      renderChatMessages();
-
-      if (showInlineResult && inlineBox) {
-        inlineBox.innerHTML = `
-          <div class="font-bold text-teal-900 mb-1">الإجابة المبسطة:</div>
-          <div>${escapeHtml(replyText)}</div>
-        `;
-      }
-    }
-
-    async function generateFollowUpAnswer(report, question) {
-      const apiKey = '';
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-      const systemInstruction = `أنت مساعد توضيحي طبي عربي ودود في تطبيق "ملخصي الطبي | MedClarify".
-أجب عن سؤال المستخدم بناءً على التقرير المحدد بأسلوب واضح ومبسّط ومناسب لمستوى الشرح (${report.level || 'بسيط جداً للمريض'}).
-اذكر بإيجاز عند الحاجة أن الإجابة للتوضيح التعليمي وليست تشخيصاً طبياً، وشجّع على مناقشة القرار العلاجي مع الطبيب المختص.`;
-
-      const prompt = `التقرير الحالي: ${report.title} (${report.category})
-الخلاصة المبسطة: ${report.plainOverview}
-مقتطف التقرير: ${report.rawText}
-
-سؤال المستخدم: ${question}`;
-
-      try {
-        const res = await fetch(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            systemInstruction: { parts: [{ text: systemInstruction }] }
-          })
-        });
-
-        if (!res.ok) throw new Error('Network response not ok');
-        const json = await res.json();
-        const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (text && text.trim()) return text.trim();
-        throw new Error('Empty answer');
+        );
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        box.innerHTML = text ? text.replace(/\n/g, "<br>") : localPatternSummary();
       } catch {
-        // Smart contextual fallback answer
-        return `بخصوص «${report.title}» وسؤالك (${question}): يوضّح الملخص أن: ${report.plainOverview} يُنصح دائماً بمشاركة هذه النقطة مباشرة مع طبيبك المختص ليقيّمها في ضوء أعراضك وتاريخك الصحي الكامل. (تنويه: شرح توعوي وليس تشخيصاً طبياً).`;
+        box.innerHTML = localPatternSummary();
       }
     }
 
-    // -----------------------------------------------------------------------
-    // 9. Toast Notification & Utilities
-    // -----------------------------------------------------------------------
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      if (!container) return;
-
-      const palette = {
-        success: 'bg-emerald-900 text-white border-emerald-700',
-        warning: 'bg-amber-900 text-white border-amber-700',
-        info: 'bg-slate-900 text-white border-slate-700'
-      };
-
-      const toast = document.createElement('div');
-      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-elevated text-xs sm:text-sm font-bold flex items-center gap-2.5 transition-all ${palette[type] || palette.info}`;
-      toast.innerHTML = `
-        <i data-lucide="bell-ring" class="w-4 h-4 text-teal-300 shrink-0"></i>
-        <span>${escapeHtml(message)}</span>
-      `;
-
-      container.appendChild(toast);
-      lucide.createIcons();
-
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(8px)';
-        setTimeout(() => toast.remove(), 250);
-      }, 3200);
-    }
-
-    function escapeHtml(str) {
-      if (typeof str !== 'string') return '';
-      return str
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    // -----------------------------------------------------------------------
-    // 10. Initialization on Load
-    // -----------------------------------------------------------------------
-    document.addEventListener('DOMContentLoaded', () => {
-      renderSampleCards();
-      selectDocType(appState.selectedDocType);
-      selectExplanationLevel(appState.selectedLevel);
-      setupFileDropzone();
-      updateHistoryBadge();
-
-      const textarea = document.getElementById('report-text-input');
-      if (textarea) {
-        textarea.addEventListener('input', updateCharCounter);
-      }
-
-      navigateTo('home');
-      lucide.createIcons();
-    });
+    renderAll();
   </script>
 </body>
 </html>
